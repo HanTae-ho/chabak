@@ -33,6 +33,10 @@ a{color:var(--sea)}
 :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj" crossorigin="anonymous" defer></script>
 </head>
 <body>
@@ -73,17 +77,19 @@ a{color:var(--sea)}
 .layout{max-width:1100px;margin:0 auto}
 .mapbox{background:var(--seaf);position:relative}
 .fig{position:relative;height:min(46vh,420px)}
-.fig svg{position:absolute;inset:0;width:100%;height:100%}
-.isl{fill:var(--land);stroke:var(--sea);stroke-width:1.2;vector-effect:non-scaling-stroke}
-.pin{cursor:pointer}
-.pin circle{fill:var(--card);stroke:var(--sea);stroke-width:2;vector-effect:non-scaling-stroke}
-.pin.bk circle{stroke:var(--heart)}
-.pin.dim circle{opacity:.3}
-.pin.on circle{fill:var(--ac);stroke:var(--ink)}
-.lbl{fill:var(--ink);paint-order:stroke;stroke:var(--seaf);font-weight:600;cursor:pointer}.lbl.on{font-weight:800}
-.lnk{stroke:var(--ac);stroke-width:1.5;stroke-dasharray:4 3;fill:none;vector-effect:non-scaling-stroke}
-.poi{fill:var(--sea)}.poi.b{fill:var(--ac)}
-.locbtn{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#lmap{position:absolute;inset:0;background:var(--seaf);z-index:0}
+.leaflet-container{font:inherit}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .leaflet-tile{filter:brightness(.75) invert(1) contrast(.9) hue-rotate(180deg) saturate(.6)}}
+:root[data-theme=dark] .leaflet-tile{filter:brightness(.75) invert(1) contrast(.9) hue-rotate(180deg) saturate(.6)}
+.mk{display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);width:max-content;cursor:pointer}
+.mk i{width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--sea);box-shadow:0 1px 3px rgba(0,0,0,.35);order:2}
+.mk b{order:1;font-size:12px;font-weight:700;color:var(--ink);background:var(--card);border-radius:6px;padding:1px 5px;margin-bottom:2px;box-shadow:0 1px 3px rgba(0,0,0,.25);white-space:nowrap}
+.mk.bk i{border-color:var(--heart)}
+.mk.on i{background:var(--ac);border-color:var(--ink);width:18px;height:18px}.mk.on b{font-size:14px;background:var(--ac);color:#18201e}
+.mc{width:38px;height:38px;border-radius:50%;background:var(--sea);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center;border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.meDot{width:16px;height:16px;border-radius:50%;background:#2b7bff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(43,123,255,.25);transform:translate(-50%,-50%)}
+.mapmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;background:var(--card);padding:8px 12px;border-radius:10px;font-size:13px;color:var(--sub);box-shadow:0 1px 4px rgba(0,0,0,.2);text-align:center;max-width:80%}
+.locbtn{z-index:600;position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .locbtn .ti{font-size:22px}
 .nomap{height:120px;display:grid;place-items:center;color:var(--sub);font-size:14px;text-align:center;padding:0 20px}
 .listwrap{background:var(--card);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding:8px 14px 16px;min-height:40vh}
@@ -108,8 +114,7 @@ a{color:var(--sea)}
 <main id="v-map">
 <div class="layout map-on" id="layout">
 <div class="mapbox" id="mapbox">
-<div class="fig" id="fig"><svg id="map" role="img" aria-label="제주 차박지 지도"></svg></div>
-<div class="nomap hide" id="nomap"></div>
+<div class="fig" id="fig"><div id="lmap" role="region" aria-label="차박지 지도"></div><div class="mapmsg hide" id="mapmsg"></div></div>
 <button class="locbtn" id="nearme" aria-label="내 위치에서 가까운 차박지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
 </div>
 <section class="listwrap"><div class="grab" aria-hidden="true"></div>
@@ -436,43 +441,36 @@ $('#f-new').addEventListener('click',()=>{F.isnew=!F.isnew;render()});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();if(view!='map')show('map');render();});
 $('#sort').addEventListener('change',e=>{sortBy=e.target.value;if(sortBy=='near'&&!me)locate(false);render();});
 
-/* ===== 제주 지도 ===== */
-const X0=126.14,X1=126.99,Y0=33.18,Y1=33.58,CW=Math.cos(33.4*Math.PI/180);
-const VW=Math.round((X1-X0)*CW*1000),VH=Math.round((Y1-Y0)*1000);
-const px=(la,lo)=>[+((lo-X0)*CW*1000).toFixed(1),+((Y1-la)*1000).toFixed(1)];
-const COAST=[[33.52,126.53],[33.535,126.6],[33.55,126.65],[33.543,126.67],[33.558,126.75],[33.556,126.8],[33.535,126.84],[33.527,126.86],[33.512,126.893],[33.497,126.905],[33.482,126.915],[33.472,126.927],[33.463,126.938],[33.456,126.943],[33.449,126.93],[33.42,126.915],[33.4,126.905],[33.36,126.87],[33.325,126.845],[33.3,126.79],[33.28,126.74],[33.268,126.69],[33.255,126.64],[33.245,126.6],[33.238,126.56],[33.236,126.52],[33.24,126.46],[33.245,126.42],[33.235,126.37],[33.236,126.33],[33.22,126.3],[33.2,126.285],[33.215,126.25],[33.24,126.22],[33.27,126.18],[33.295,126.162],[33.323,126.164],[33.343,126.17],[33.36,126.185],[33.39,126.23],[33.415,126.262],[33.45,126.3],[33.468,126.335],[33.488,126.4],[33.505,126.45],[33.515,126.49]];
-const UDO=[[33.4905,126.949],[33.497,126.94],[33.505,126.938],[33.514,126.945],[33.521,126.955],[33.519,126.968],[33.51,126.974],[33.498,126.973],[33.4895,126.963]];
-const poly=a=>a.map(p=>px(p[0],p[1]).join(',')).join(' ');
+/* ===== 지도 (오픈스트리트맵) ===== */
+let LM=null,LC=null,LX=null,fitKey='';
+function mapInit(){if(LM)return true;if(!window.L||!L.markerClusterGroup)return false;
+  LM=L.map('lmap',{zoomControl:true,attributionControl:false,minZoom:6,maxZoom:18}).setView([33.38,126.55],10);
+  L.control.attribution({position:'topright',prefix:false}).addTo(LM);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(LM);
+  LC=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:13,iconCreateFunction:c=>L.divIcon({html:'<div class="mc">'+c.getChildCount()+'</div>',className:'',iconSize:[38,38]})}).addTo(LM);
+  LX=L.layerGroup().addTo(LM);
+  new ResizeObserver(()=>LM.invalidateSize()).observe($('#fig'));
+  return true;}
+function mapMsg(s){$('#mapmsg').textContent=s||'';$('#mapmsg').classList.toggle('hide',!s);}
 function drawMap(){
-  const jeju=!query&&sido=='제주';
-  $('#fig').classList.toggle('hide',!jeju);$('#nomap').classList.toggle('hide',jeju);$('#layout').classList.toggle('map-on',jeju);
-  if(!jeju){$('#nomap').textContent=query?'검색 결과입니다. 지도는 제주를 고르면 보입니다.':sido+' 지역은 지도 없이 목록으로 보여 드립니다.';return;}
-  const m=$('#map');const sc=Math.max(0.2,(m.clientWidth||VW)/VW);const u=v=>+(v/sc).toFixed(1);
-  const sel=openId&&P(openId),sl=sel&&sel.sido=='제주'?pLoc(sel):null;const vis=new Set(filtered().map(p=>p.id));
-  let h='<polygon class="isl" points="'+poly(COAST)+'"/><polygon class="isl" points="'+poly(UDO)+'"/>';
-  const [hx,hy]=px(33.362,126.533);
-  h+='<path d="M'+(hx-u(16))+' '+(hy+u(6))+' L'+hx+' '+(hy-u(9))+' L'+(hx+u(16))+' '+(hy+u(6))+'" fill="none" stroke="var(--sub)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><text x="'+hx+'" y="'+(hy+u(20))+'" text-anchor="middle" font-size="'+u(11)+'" fill="var(--sub)">한라산</text>';
-  if(sl){const [sx,sy]=px(sl.lat,sl.lng);
-    nearT(sl,5).forEach(([t,l])=>{const [x,y]=px(l.lat,l.lng);h+='<line class="lnk" x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'"/><circle class="poi" cx="'+x+'" cy="'+y+'" r="'+u(3.5)+'"/>';});
-    nearB(sl).slice(0,2).forEach(([b,l])=>{const [x,y]=px(l.lat,l.lng);h+='<line class="lnk" x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'"/><circle class="poi b" cx="'+x+'" cy="'+y+'" r="'+u(4.5)+'"/>';});}
-  const pts=PLACES.filter(p=>p.sido=='제주'&&pLoc(p));
-  const order=pts.slice().sort((a,b)=>(b.id==openId)-(a.id==openId)||vis.has(b.id)-vis.has(a.id)||Store.heart(b.id)-Store.heart(a.id));
-  const boxes=[],pins=[],labels=[];
-  order.forEach(p=>{const l=pLoc(p);const [x,y]=px(l.lat,l.lng);const on=p.id==openId,dim=!vis.has(p.id);const r=u(on?8:6);
-    pins.push('<g class="pin'+(Store.inBucket(p.id)?' bk':'')+(on?' on':'')+(dim?' dim':'')+'" data-open="'+p.id+'" tabindex="0" role="button" aria-label="'+esc(p.n)+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/></g>');
-    if(dim&&!on)return;
-    const hv=Store.heart(p.id);const txt=p.s+(hv?' ♥'+hv:'');const fs=u(on?13:11),w=txt.length*fs*0.95,g=u(3);
-    const cand=[[x,y-r-g,'middle'],[x+r+g,y+fs*0.35,'start'],[x-r-g,y+fs*0.35,'end'],[x,y+r+g+fs*0.8,'middle']];
-    for(const [tx,ty,an] of cand){const x0=an=='middle'?tx-w/2:an=='start'?tx:tx-w;const bx=[x0,ty-fs*0.85,x0+w,ty+fs*0.2];
-      if(bx[0]<0||bx[2]>VW||bx[1]<0||bx[3]>VH)continue;
-      if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;
-      boxes.push(bx);labels.push('<text class="lbl'+(on?' on':'')+'" data-open="'+p.id+'" x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="'+an+'" font-size="'+fs+'" stroke-width="'+u(3)+'">'+esc(txt)+'</text>');break;}
-  });
-  if(!pts.length)labels.push('<text x="'+VW/2+'" y="'+(VH-u(16))+'" text-anchor="middle" font-size="'+u(12)+'" fill="var(--sub)">'+esc(locState=='loading'?'위치를 불러오는 중…':'위치 조회가 연결되면 차박지가 표시됩니다')+'</text>');
-  m.setAttribute('viewBox','0 0 '+VW+' '+VH);m.innerHTML=h+pins.reverse().join('')+labels.join('');
+  if(!mapInit()){mapMsg('지도를 불러오지 못했습니다. 인터넷 연결을 확인하십시오.');return;}
+  LC.clearLayers();LX.clearLayers();
+  const vis=filtered().filter(p=>pLoc(p));
+  vis.forEach(p=>{const l=pLoc(p),on=p.id==openId,hv=Store.heart(p.id);
+    const ic=L.divIcon({className:'',html:'<div class="mk'+(Store.inBucket(p.id)?' bk':'')+(on?' on':'')+'"><b>'+esc(p.s+(hv?' ♥'+hv:''))+'</b><i></i></div>',iconSize:[0,0]});
+    const m=L.marker([l.lat,l.lng],{icon:ic,title:p.n,alt:p.n,keyboard:true,zIndexOffset:on?1000:0,riseOnHover:true});
+    m.on('click',()=>openSheet(p.id));m.on('keypress',ev=>{const k=ev.originalEvent&&ev.originalEvent.key;if(k=='Enter'||k==' ')openSheet(p.id);});
+    if(on)m.addTo(LX);else LC.addLayer(m);});
+  const sel=openId&&openId!='__form'&&P(openId),sl=sel&&pLoc(sel);
+  if(sl){const line=(l,c)=>{L.polyline([[sl.lat,sl.lng],[l.lat,l.lng]],{color:'#f08a24',weight:2,dashArray:'5 4',interactive:false}).addTo(LX);L.circleMarker([l.lat,l.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(LX);};
+    nearT(sl,5).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
+  if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
+  mapMsg(vis.length?'':(locState=='loading'?'위치를 불러오는 중…':locState=='ok'?'조건에 맞는 차박지가 없습니다.':'위치 조회가 연결되면 차박지가 표시됩니다.'));
+  const key=(query||sido)+'|'+gu+'|'+vis.length;
+  if(sl){if(!LM.getBounds().pad(-0.15).contains([sl.lat,sl.lng])||LM.getZoom()<12)LM.setView([sl.lat,sl.lng],Math.max(LM.getZoom(),12));}
+  else if(key!==fitKey&&vis.length){fitKey=key;LM.fitBounds(L.latLngBounds(vis.map(p=>{const l=pLoc(p);return [l.lat,l.lng]})),{padding:[30,30],maxZoom:13});}
 }
-$('#map').addEventListener('keydown',e=>{const g=e.target.closest('[data-open]');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();openSheet(g.dataset.open)}});
-const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe($('#map'));
+
 
 /* ===== 목록 ===== */
 const heartTxt=id=>{const v=Store.heart(id);return v?'♥'.repeat(v):''};
