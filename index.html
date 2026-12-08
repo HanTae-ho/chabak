@@ -389,8 +389,9 @@ async function loadLoc(){
 const pLoc=p=>LOC[p.q]||null;
 const bLoc=b=>LOC[b[3]]||null;
 const tLoc=t=>t[4]==1?{lat:t[1],lng:t[2]}:(LOC[t[5]]||null);
+const TOILET_KM=1,BATH_KM=10;   // 화장실은 걸어서, 씻을 곳은 차로 갈 만한 거리
 function nearT(loc,max){return loc?T.map(t=>[t,tLoc(t)]).filter(x=>x[1]).map(([t,l])=>[t,l,km(loc.lat,loc.lng,l.lat,l.lng)]).sort((a,b)=>a[2]-b[2]).filter(x=>x[2]<=max).slice(0,3):[];}
-function nearB(loc){if(!loc)return [];const a=B.map(b=>[b,bLoc(b)]).filter(x=>x[1]).map(([b,l])=>[b,l,km(loc.lat,loc.lng,l.lat,l.lng)]).sort((a,b)=>a[2]-b[2]);return a.filter((x,i)=>x[2]<=20||i==0).slice(0,3);}
+function nearB(loc){if(!loc)return [];const a=B.map(b=>[b,bLoc(b)]).filter(x=>x[1]).map(([b,l])=>[b,l,km(loc.lat,loc.lng,l.lat,l.lng)]).sort((a,b)=>a[2]-b[2]);return a.filter(x=>x[2]<=BATH_KM).slice(0,3);}
 
 /* ===== 길안내 (설정에서 고른 앱 하나로) ===== */
 function kakaoReady(){try{if(!KAKAO_JS_KEY||!window.Kakao)return false;if(!Kakao.isInitialized())Kakao.init(KAKAO_JS_KEY);return Kakao.isInitialized();}catch(e){return false}}
@@ -463,7 +464,7 @@ function drawMap(){
     if(on)m.addTo(LX);else LC.addLayer(m);});
   const sel=openId&&openId!='__form'&&P(openId),sl=sel&&pLoc(sel);
   if(sl){const line=(l,c)=>{L.polyline([[sl.lat,sl.lng],[l.lat,l.lng]],{color:'#f08a24',weight:2,dashArray:'5 4',interactive:false}).addTo(LX);L.circleMarker([l.lat,l.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(LX);};
-    nearT(sl,5).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
+    nearT(sl,TOILET_KM).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
   if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
   mapMsg(vis.length?'':(locState=='loading'?'위치를 불러오는 중…':locState=='ok'?'조건에 맞는 차박지가 없습니다.':'위치 조회가 연결되면 차박지가 표시됩니다.'));
   const key=(query||sido)+'|'+gu+'|'+vis.length;
@@ -476,7 +477,7 @@ function drawMap(){
 const heartTxt=id=>{const v=Store.heart(id);return v?'♥'.repeat(v):''};
 function plist(){const a=filtered();
   $('#lcount').textContent=(query?'"'+query+'" 검색 ':(sido+(gu=='전체'?'':' · '+gu)+' '))+a.length+'곳';
-  $('#plist').innerHTML=a.length?a.map(p=>{const l=pLoc(p);const t=nearT(l,5)[0],b=nearB(l)[0];
+  $('#plist').innerHTML=a.length?a.map(p=>{const l=pLoc(p);const t=nearT(l,TOILET_KM)[0],b=nearB(l)[0];
     const bits=[esc(p.gu+' · '+p.t)];if(t)bits.push('<span><i class="ti ti-toilet-paper" aria-label="화장실"></i> '+fd(t[2])+'</span>');if(b)bits.push('<span><i class="ti ti-bath" aria-label="씻을 곳"></i> '+fd(b[2])+'</span>');
     if((p.th||[]).length)bits.push(esc(p.th.join('·')));if(me&&l)bits.push('내 위치에서 '+fd(km(me.lat,me.lng,l.lat,l.lng)));
     return '<button class="item" data-open="'+p.id+'" aria-current="'+(p.id==openId)+'"><b>'+esc(p.n)+'</b><span class="r">'+(heartTxt(p.id)||(Store.inBucket(p.id)?'<i class="ti ti-heart" aria-label="담은 곳"></i>':''))+'</span><small>'+bits.join('')+'</small></button>';}).join('')
@@ -487,7 +488,7 @@ const heartsHtml=id=>{const v=Store.heart(id);let h='<span class="hearts" role="
 function bathRow(b,l,dist){return '<div class="row"><div><b>'+esc(b[0])+'</b> <span class="tag">'+esc(b[2])+'</span></div><div class="d">'+(dist!=null?fd(dist):'')+'</div><div class="s">'+esc(b[4])+(b[5]?' · '+esc(b[5]):'')+'</div><div class="s btns">'+navBtn(b[0],l,b[4])+'<a class="btn" href="'+esc(l&&l.url?l.url:kSearch(b[0]+' '+b[4]))+'">영업시간 보기</a></div></div>';}
 function sheetHtml(s){
   const l=pLoc(s);const {y,m,d,w}=parts(day);const sl=l||{lat:s.sido=='제주'?33.38:35,lng:s.sido=='제주'?126.55:126.6};
-  const nt=nearT(l,5),nb=nearB(l),vs=Store.visits(s.id),bk=Store.inBucket(s.id),hv=Store.heart(s.id);const addr=s.ad.replace(/\(.*?\)/g,'').trim();
+  const nt=nearT(l,TOILET_KM),nb=nearB(l),vs=Store.visits(s.id),bk=Store.inBucket(s.id),hv=Store.heart(s.id);const addr=s.ad.replace(/\(.*?\)/g,'').trim();
   let h='<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">'+esc(s.n)+'</h2><div class="meta">'+esc(s.sido+' · '+s.gu+' · '+s.t+((s.th||[]).length?' · '+s.th.join('·'):''))+'</div></div><button class="close" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="sbody">';
   h+='<div class="mine"><button class="bkbtn" data-bucket="'+s.id+'" aria-pressed="'+bk+'"><i class="ti ti-heart" aria-hidden="true"></i>'+(bk?'담았음':'담기')+'</button>'+heartsHtml(s.id)+'<span class="hl">'+(hv?'내 하트':'다녀왔다면 하트를 눌러 주십시오')+'</span></div>';
   h+='<div class="quad"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실<b>'+(nt[0]?fd(nt[0][2]):'-')+'</b></div><div><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳<b>'+(nb[0]?fd(nb[0][2]):'-')+'</b></div><div><i class="ti ti-sunrise" aria-hidden="true"></i>일출<b>'+sun(y,m,d,sl.lat,sl.lng,1)+'</b></div><div><i class="ti ti-sunset" aria-hidden="true"></i>일몰<b>'+sun(y,m,d,sl.lat,sl.lng,0)+'</b></div></div>';
@@ -495,8 +496,8 @@ function sheetHtml(s){
   h+='<div class="go">'+navBtn(s.n,l,addr,1)+(l?'<a class="btn" href="'+mapLink(s.n,l,addr)+'" aria-label="지도에서 보기"><i class="ti ti-map-pin" aria-hidden="true"></i>지도</a>':'')+'</div>';
   if(s.note)h+='<div class="note">'+esc(s.note)+(s.chk?' <span class="meta">('+esc(s.chk)+' 확인)</span>':'')+'</div>';
   h+='<details class="fold" open><summary><span>화장실 · 씻을 곳<small>'+nt.length+'곳 · '+nb.length+'곳</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+
-    (nt.length?nt.map(([t,tl,k])=>'<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(t[0])+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+(t[3]?esc(t[3])+' 개방 · ':'')+esc(t[6])+'</div><div class="s btns">'+navBtn(t[0],tl,t[6])+'</div></div>').join(''):'<div class="row"><div class="s">'+(l?'5km 안에 확인된 화장실 자료가 없습니다.':'위치를 불러오면 가까운 화장실을 보여 드립니다.')+'</div></div>')+
-    (nb.length?nb.map(([b,bl,k])=>bathRow(b,bl,k)).join(''):'<div class="row"><div class="s">'+(s.sido=='제주'?(l?'근처 씻을 곳 자료가 없습니다.':'위치를 불러오면 가까운 씻을 곳을 보여 드립니다.'):'이 지역 씻을 곳 자료는 아직 없습니다.')+'</div></div>')+
+    (nt.length?nt.map(([t,tl,k])=>'<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(t[0])+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+(t[3]?esc(t[3])+' 개방 · ':'')+esc(t[6])+'</div><div class="s btns">'+navBtn(t[0],tl,t[6])+'</div></div>').join(''):'<div class="row"><div class="s">'+(l?TOILET_KM+'km 안에 확인된 화장실 자료가 없습니다.':'위치를 불러오면 가까운 화장실을 보여 드립니다.')+'</div></div>')+
+    (nb.length?nb.map(([b,bl,k])=>bathRow(b,bl,k)).join(''):'<div class="row"><div class="s">'+(s.sido=='제주'?(l?BATH_KM+'km 안에 확인된 씻을 곳 자료가 없습니다.':'위치를 불러오면 가까운 씻을 곳을 보여 드립니다.'):'이 지역 씻을 곳 자료는 아직 없습니다.')+'</div></div>')+
     '<div class="btns"><a class="btn" href="'+searchLink(s.n+' 근처 화장실')+'">화장실 더 찾기</a><a class="btn" href="'+searchLink(s.n+' 근처 목욕탕')+'">목욕탕 더 찾기</a></div></details>';
   const area=s.ad.split(' ').slice(0,2).join(' ');const see=SEE[s.gu]||[];
   h+='<details class="fold"><summary><span>근처 충전소 · 마트 · 관광지</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns"><a class="btn" href="'+searchLink(area+' 전기차 급속충전소')+'"><i class="ti ti-charging-pile" aria-hidden="true"></i>충전소</a><a class="btn" href="'+searchLink(area+' 하나로마트')+'"><i class="ti ti-shopping-cart" aria-hidden="true"></i>하나로마트</a><a class="btn" href="'+searchLink(area+' 편의점')+'">편의점</a><a class="btn" href="'+searchLink(area+' 맛집')+'"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>식당</a></div>'+(see.length?'<div class="btns">'+see.map(n=>'<a class="btn" href="'+searchLink((s.sido=='제주'?'제주 ':'')+n)+'">'+esc(n)+'</a>').join('')+'</div>':'')+'</details>';
