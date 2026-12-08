@@ -108,6 +108,7 @@ a{color:var(--sea)}
 <section class="listwrap"><div class="grab" aria-hidden="true"></div>
 <div class="lhead"><b id="lcount"></b><select id="sort" aria-label="정렬"><option value="base">기본 순서</option><option value="heart">하트 많은 순</option><option value="near">가까운 순</option><option value="name">이름 순</option></select></div>
 <div id="plist"></div>
+<div class="btns" style="margin-top:14px"><button class="btn" id="suggest"><i class="ti ti-map-pin-plus" aria-hidden="true"></i>차박지 제안하기</button></div>
 </section>
 </div>
 </main>
@@ -199,6 +200,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 .datebar input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:4px 8px;font-size:15px;min-height:36px}
 .go{display:flex;gap:8px;margin-top:12px}
 .go .btn.p{flex:1;justify-content:center;font-size:17px;min-height:52px}
+.sbody label{display:grid;gap:4px;font-size:14px;font-weight:600}
 .note{background:var(--seaf);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px}
 details.fold{border-top:1px solid var(--line);margin-top:10px}
 details.fold:first-of-type{margin-top:14px}
@@ -332,6 +334,22 @@ const Store=(()=>{const KEY='chabak.v1';let d;
   };})();
 
 /* ===== 실시간 위치 조회 (결과는 이 화면에서만 쓰고 저장하지 않음) ===== */
+const P=id=>PLACES.find(p=>p.id==id);
+let sido=Store.ui('home')||'제주',gu='전체',query='',sortBy='base',me=null,view='map',openId=null;
+/* ===== 차박지 목록 (구글 시트에서 '승인'된 것만, 못 받으면 파일 안 목록) ===== */
+const LIST_KEY='chabak.places';
+function applyPlaces(a){if(!Array.isArray(a)||!a.length)return false;
+  PLACES.splice(0,PLACES.length,...a.filter(p=>p&&p.id&&p.n&&p.q));
+  const s=[...new Set(PLACES.map(p=>p.sido))];const keep=SIDO_ORDER.filter(x=>s.includes(x));SIDO_ORDER.splice(0,SIDO_ORDER.length,...keep,...s.filter(x=>!keep.includes(x)));
+  if(!SIDO_ORDER.includes(sido)){sido=SIDO_ORDER[0];gu='전체';}
+  if(gu!='전체'&&!PLACES.some(p=>p.sido==sido&&p.gu==gu))gu='전체';
+  if(openId&&openId!='__form'&&!P(openId))closeSheet();return true;}
+try{applyPlaces(JSON.parse(localStorage.getItem(LIST_KEY)||'null'))}catch(e){}
+async function loadList(){if(!PROXY_URL)return;
+  try{const r=await fetch(PROXY_URL+'?list=1');const j=await r.json();
+    if(j.ok&&applyPlaces(j.places)){try{localStorage.setItem(LIST_KEY,JSON.stringify(j.places))}catch(e){}}}
+  catch(e){}
+  render();}
 const LOC={};let locState='idle',locMsg='';
 const allQueries=()=>[...new Set([...PLACES.map(p=>p.q),...B.map(b=>b[3]),...T.filter(t=>t[4]==2).map(t=>t[5])])];
 async function loadLoc(){
@@ -366,8 +384,6 @@ let pendingNav=null;
 const naviChooser=()=>'<b>어느 앱으로 안내할까요?</b><div class="btns">'+Object.entries(NAVI).map(([k,v])=>'<button class="btn" data-setnavi="'+k+'">'+v+'</button>').join('')+'</div><div style="font-size:13px;opacity:.8;margin-top:6px">한 번 고르면 기억합니다. 오른쪽 위 톱니바퀴에서 바꿀 수 있습니다.</div>';
 
 /* ===== 화면 상태 ===== */
-const P=id=>PLACES.find(p=>p.id==id);
-let sido=Store.ui('home')||'제주',gu='전체',query='',sortBy='base',me=null,view='map',openId=null;
 const F={bucket:false,toilet:false,heart:false,isnew:false};
 
 function filtered(){
@@ -468,7 +484,22 @@ function sheetHtml(s){
   h+='<details class="fold"><summary><span>내 기록 · 메모<small>'+(vs.length?vs.length+'회 다녀옴':'기록 없음')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns">'+vs.map(v=>'<button class="btn" data-delvisit="'+esc(v)+'" data-id="'+s.id+'" aria-label="'+esc(v)+' 기록 지우기">'+esc(v)+' <i class="ti ti-x" aria-hidden="true"></i></button>').join('')+'<button class="btn" data-addvisit="'+s.id+'"><i class="ti ti-plus" aria-hidden="true"></i>'+esc(day)+' 다녀옴</button></div><textarea id="memo" style="margin-top:10px" placeholder="주차 위치, 바닥 평탄, 소음, 다음에 챙길 것">'+esc(Store.memo(s.id))+'</textarea><div class="meta" id="saved">이 휴대폰에만 저장됩니다.</div></details>';
   h+='<p class="meta" style="margin-top:14px">'+esc(s.ad)+'</p></div>';
   return h;}
-function renderSheet(){if(!openId)return;const s=P(openId);const sh=$('#sheet');const st=sh.scrollTop;const open=[...sh.querySelectorAll('details.fold')].map(x=>x.open);
+function formHtml(){return '<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">차박지 제안하기</h2><div class="meta">보내 주신 곳은 확인한 뒤 목록에 올립니다.</div></div><button class="close" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="sbody"><div class="form" style="margin-top:0">'+
+  '<label>이름 <input class="inp" id="sg-n" maxlength="80" placeholder="예: 김녕 해수욕장 주차장" required></label>'+
+  '<label>주소나 찾을 이름 <input class="inp" id="sg-a" maxlength="150" placeholder="예: 제주시 구좌읍 김녕리 497"></label>'+
+  '<label>시도 <select class="inp" id="sg-s">'+SIDO_ORDER.map(x=>'<option'+(x==sido?' selected':'')+'>'+esc(x)+'</option>').join('')+'<option value="">그 밖의 지역</option></select></label>'+
+  '<label>구역 <input class="inp" id="sg-g" maxlength="30" placeholder="예: 우도·성산·구좌, 무안"></label>'+
+  '<label>종류 <select class="inp" id="sg-t"><option>노지</option><option>해변</option><option>포구</option><option>공영주차장</option><option>유원지</option><option>캠핑장</option></select></label>'+
+  '<label>설명 <textarea id="sg-note" maxlength="500" placeholder="화장실, 바닥, 소음, 겨울 개방 여부 등 아는 것"></textarea></label>'+
+  '<label>참고 링크 <input class="inp" id="sg-l" maxlength="300" placeholder="유튜브·블로그 주소 (있으면)"></label>'+
+  '<button class="btn p" id="sg-send">보내기</button></div></div>';}
+async function sendSuggest(){const v=id=>($(id).value||'').trim();const name=v('#sg-n');if(!name){toast('이름을 적어 주십시오.');$('#sg-n').focus();return;}
+  if(!PROXY_URL){toast('아직 제안을 받을 수 없습니다.');return;}
+  const b=$('#sg-send');b.disabled=true;b.textContent='보내는 중…';
+  try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({suggest:{name,addr:v('#sg-a'),sido:v('#sg-s'),gu:v('#sg-g'),type:v('#sg-t'),note:v('#sg-note'),link:v('#sg-l')}})});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||'');closeSheet();toast('보내 주셔서 고맙습니다. 확인한 뒤 목록에 올리겠습니다.',5000);}
+  catch(e){b.disabled=false;b.textContent='보내기';toast('보내지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
+function renderSheet(){if(!openId)return;if(openId=='__form'){$('#sheet').innerHTML=formHtml();$('#sg-send').addEventListener('click',sendSuggest);return;}const s=P(openId);const sh=$('#sheet');const st=sh.scrollTop;const open=[...sh.querySelectorAll('details.fold')].map(x=>x.open);
   sh.innerHTML=sheetHtml(s);const ds=[...sh.querySelectorAll('details.fold')];if(open.length)ds.forEach((x,i)=>{if(open[i]!==undefined)x.open=open[i]});sh.scrollTop=st;
   $('#memo').addEventListener('input',e=>{Store.setMemo(s.id,e.target.value);$('#saved').textContent='저장했습니다 · 이 휴대폰에만 저장됩니다.'});
   $('#sh-day').addEventListener('change',e=>{if(e.target.value){day=e.target.value;renderSheet();}});}
@@ -521,6 +552,7 @@ function locate(openNearest){if(!navigator.geolocation){toast('이 브라우저�
     if(openNearest){const n=r[0][0];sido=n.sido;gu='전체';query='';$('#q').value='';render();toast('가장 가까운 차박지: <b>'+esc(n.n)+'</b> ('+fd(r[0][1])+')',5000);openSheet(n.id);}else{toast('내 위치를 확인했습니다.');render();}},
   ()=>toast('위치를 가져오지 못했습니다. 휴대폰 설정에서 브라우저의 위치 권한을 켜 주십시오.',6000),{enableHighAccuracy:true,timeout:10000});}
 $('#nearme').addEventListener('click',()=>locate(true));
+$('#suggest').addEventListener('click',()=>openSheet('__form'));
 
 function show(v){view=v;['map','bucket','bath','trip','set'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!=v));
   document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view==v));
@@ -531,7 +563,7 @@ function render(){$('#status').textContent=view=='map'?locMsg:'';
   if(view=='map'){chips();drawMap();plist();}
   if(view=='bucket')bucket();if(view=='bath')baths();if(view=='trip')trip();if(view=='set')settings();}
 
-render();loadLoc();
+render();loadList().then(loadLoc);
 }
 </script>
 </body>
