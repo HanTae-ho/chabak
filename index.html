@@ -6,6 +6,12 @@
 <title>오늘 밤 여기</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0f6b6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘 밤 여기">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
@@ -149,19 +155,22 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <input class="inp" id="tr-t" placeholder="우도 입도 → 서빈백사 → 우도봉" aria-label="그날 일정">
 <button class="btn p" id="tr-add">추가</button></div>
 </main>
-<main id="v-adm" class="page hide"><h2>승인 대기</h2><p class="meta">유튜브 후보와 앱 제안입니다. 고칠 곳을 고친 뒤 승인하면 바로 지도에 올라갑니다.</p><div id="adm"></div></main>
 <main id="v-set" class="page hide"><h2>설정</h2>
+<div class="stabs" role="tablist" aria-label="설정 구분"><button role="tab" data-stab="gen" aria-selected="true">일반</button><button role="tab" data-stab="adm" aria-selected="false">관리자<span class="sn hide" id="stab-n"></span></button></div>
+<div id="sp-gen">
+<div class="sec" id="inst-sec"><h3>홈 화면에 바로가기</h3><div id="inst"></div></div>
 <div class="sec"><h3>길안내 앱</h3><p class="meta">길안내, 지도에서 보기, 근처 찾기 버튼이 이 앱으로 열립니다.</p><div class="btns" id="navipick"></div></div>
 <div class="sec"><h3>처음 보여 줄 지역</h3><div class="btns" id="sidopick"></div></div>
 <div class="sec"><h3>내 기록</h3><p class="meta">하트, 버킷리스트, 다녀온 기록, 메모, 여행 일정은 서버에 보내지 않고 이 휴대폰 브라우저에만 저장합니다. 지워질 수 있으니 가끔 백업해 두십시오.</p><div class="stats" id="stats"></div>
 <div class="btns"><button class="btn p" id="bk-out"><i class="ti ti-copy" aria-hidden="true"></i>백업 코드 복사</button></div></div>
-<div class="sec"><h3>관리자 모드</h3><div id="admbox"></div></div>
 <div class="sec"><h3>가져오기</h3><p class="meta">다른 기기에서 복사한 백업 코드를 붙여 넣으면 지금 기록에 합쳐집니다.</p><textarea id="bk-in" placeholder="CHABAK1:로 시작하는 코드"></textarea><div class="btns"><button class="btn" id="bk-imp">가져오기</button></div></div>
 <details class="foot"><summary>자료 출처·안내</summary>
 <p>화장실: 제주특별자치도 제주시 공중화장실 자료(공공데이터포털, 2025-12-31 기준). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
 <p>거리는 직선거리입니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 몇 분 다를 수 있습니다. 해변·공영주차장에서는 취사·텐트 설치를 삼가고 쓰레기는 되가져가 주십시오.</p>
 <p>길안내는 위에서 고른 앱으로 열리며, 휴대폰에 그 앱이 있어야 합니다. 내 위치는 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않습니다.</p>
 </details>
+</div>
+<div id="sp-adm" class="hide"><div id="admbox"></div><div id="adm"></div><div id="admoff"></div></div>
 </main>
 
 <style>
@@ -212,6 +221,10 @@ details.fold summary::-webkit-details-marker{display:none}
 details.fold summary .ti{transition:transform .2s;font-size:20px;color:var(--sub)}
 details.fold[open] summary .ti{transform:rotate(180deg)}
 details.fold summary small{font-weight:400;color:var(--sub);font-size:13px;margin-left:6px}
+.stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 4px}
+.stabs button{flex:1;border:0;background:transparent;min-height:46px;font-size:16px;font-weight:700;color:var(--sub);border-bottom:3px solid transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.stabs button[aria-selected=true]{color:var(--sea);border-bottom-color:var(--sea)}
+.sn{min-width:20px;height:20px;border-radius:10px;background:var(--heart);color:#fff;font-size:12px;display:inline-grid;place-items:center;padding:0 6px}
 .acard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--card)}
 .acard .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .acard label{display:grid;gap:3px;font-size:13px;font-weight:600;color:var(--sub);margin-top:8px}
@@ -532,9 +545,9 @@ function trip(){const a=Store.trip();
     return '<div class="dayc"><b>'+m+'/'+d+'('+DOW[w]+')</b><div>'+esc(t.plan||'')+(s?'<div class="meta">차박: '+esc(s.n)+' · 일몰 '+sun(y,m,d,sl.lat,sl.lng,0)+' · 다음 날 일출 '+sun(y,m,d+1,sl.lat,sl.lng,1)+'</div>':'<div class="meta">차박 없음</div>')+'<div class="btns">'+(s?'<button class="btn p" data-open="'+s.id+'" data-day="'+t.date+'">이날 점검표</button>':'')+'<button class="btn" data-deltrip="'+t.date+'">지우기</button></div></div></div>';}).join(''):'<div class="empty">아직 일정이 없습니다. 아래에서 하루씩 추가하십시오.</div>';}
 $('#tr-add').addEventListener('click',()=>{const date=$('#tr-d').value;if(!date){toast('날짜를 고르십시오.');return;}Store.addTrip({date,place:$('#tr-p').value,plan:$('#tr-t').value.trim()});$('#tr-t').value='';trip();toast('일정을 추가했습니다.');});
 function settings(){
+  instBox();
   $('#navipick').innerHTML=Object.entries(NAVI).map(([k,v])=>'<button class="chip" data-setnavi="'+k+'" aria-pressed="'+(naviApp()==k)+'">'+v+'</button>').join('');
   $('#sidopick').innerHTML=SIDO_ORDER.map(s=>'<button class="chip" data-homesido="'+esc(s)+'" aria-pressed="'+((Store.ui('home')||'제주')==s)+'">'+esc(s)+'</button>').join('');
-  admBox();
   const c=Store.counts();$('#stats').innerHTML='<div><span>담은 곳</span><b>'+c.bucket+'</b></div><div><span>가 본 곳</span><b>'+c.visited+'</b></div><div><span>하트 매긴 곳</span><b>'+c.rated+'</b></div>';}
 $('#bk-out').addEventListener('click',async()=>{const c=Store.exportCode();if(await copyText(c))toast('백업 코드를 복사했습니다. 안전한 곳에 붙여 두십시오.');else toast('아래 글자를 길게 눌러 복사하십시오.<input readonly value="'+esc(c)+'">',12000);});
 $('#bk-imp').addEventListener('click',()=>{try{Store.importCode($('#bk-in').value);$('#bk-in').value='';toast('기록을 가져왔습니다.');render();}catch(e){toast('코드가 올바르지 않습니다. CHABAK1:로 시작하는 코드 전체를 붙여 넣으십시오.',5000);}});
@@ -544,20 +557,26 @@ const ADM_KEY='chabak.admin';
 const admKey=()=>{try{return localStorage.getItem(ADM_KEY)||''}catch(e){return ''}};
 let PENDING=[],admState='';
 async function admCall(o){const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({admin:Object.assign({key:admKey()},o)})});return r.json();}
-function badge(){const n=admKey()?PENDING.length:0;const b=$('#badge');b.textContent=n>99?'99+':n;b.classList.toggle('hide',!n);$('#gear').setAttribute('aria-label',n?'설정 · 승인 대기 '+n+'곳':'설정');}
-async function loadPending(){if(!admKey()||!PROXY_URL)return;admState='loading';if(view=='adm')admView();
+function badge(){const n=admKey()?PENDING.length:0;const b=$('#badge');b.textContent=n>99?'99+':n;b.classList.toggle('hide',!n);$('#stab-n').textContent=n;$('#stab-n').classList.toggle('hide',!n);$('#gear').setAttribute('aria-label',n?'설정 · 승인 대기 '+n+'곳':'설정');}
+async function loadPending(){if(!admKey()||!PROXY_URL)return;admState='loading';if(view=='set'&&setTab=='adm')admView();
   try{const j=await admCall({op:'pending'});if(!j.ok){if(j.bad){try{localStorage.removeItem(ADM_KEY)}catch(e){}toast('관리자 비밀번호가 바뀌어 관리자 모드를 껐습니다.');}admState='err:'+(j.error||'');}else{PENDING=j.pending||[];admState='ok';}}
   catch(e){admState='err:인터넷 연결을 확인하십시오.';}
-  badge();if(view=='adm')admView();if(view=='set')admBox();}
+  badge();if(view=='set'&&setTab=='adm'){admBox();admView();}}
+let setTab='gen';
+function stab(k){setTab=k;document.querySelectorAll('[data-stab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.stab==k));$('#sp-gen').classList.toggle('hide',k!='gen');$('#sp-adm').classList.toggle('hide',k!='adm');if(k=='adm'){admBox();admView();}}
+document.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click',()=>stab(b.dataset.stab)));
+function openAdmin(){setTab='adm';if(view!='set')show('set');else stab('adm');}
 function admBox(){const on=!!admKey();
-  $('#admbox').innerHTML=on?'<p class="meta">이 기기에서 관리자 모드가 켜져 있습니다.'+(PENDING.length?' 승인 대기 <b>'+PENDING.length+'곳</b>.':'')+'</p><div class="btns"><button class="btn p" id="adm-open">승인 대기 보기</button><button class="btn" id="adm-off">관리자 모드 끄기</button></div>'
-    :'<p class="meta">Apps Script 스크립트 속성에 정해 둔 관리자 비밀번호를 넣으면, 이 기기에서만 승인 대기 화면이 열립니다.</p><div class="form" style="margin-top:6px"><input class="inp" type="password" id="adm-pw" autocomplete="current-password" placeholder="관리자 비밀번호" aria-label="관리자 비밀번호"><button class="btn p" id="adm-on">켜기</button></div>';
-  if(on){$('#adm-open').onclick=()=>show('adm');$('#adm-off').onclick=()=>{try{localStorage.removeItem(ADM_KEY)}catch(e){}PENDING=[];badge();admBox();toast('관리자 모드를 껐습니다.');};}
-  else $('#adm-on').onclick=async()=>{const pw=$('#adm-pw').value;if(!pw)return;try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({admin:{key:pw,op:'check'}})});const j=await r.json();
-      if(!j.ok){toast(esc(j.error||'켜지 못했습니다.'),5000);return;}try{localStorage.setItem(ADM_KEY,pw)}catch(e){}toast('관리자 모드를 켰습니다.');admBox();loadPending();}catch(e){toast('인터넷 연결을 확인하십시오.');}};}
+  $('#admbox').innerHTML=on?'<p class="meta" style="margin-top:10px">유튜브 후보와 앱 제안입니다. 고칠 곳을 고친 뒤 승인하면 바로 지도에 올라갑니다.</p><div class="btns"><button class="btn" id="adm-re2">새로 불러오기</button></div>'
+    :'<p class="meta" style="margin-top:10px">Apps Script 스크립트 속성에 정해 둔 관리자 비밀번호를 넣으면, 이 기기에서만 승인 대기 목록이 열립니다.</p><div class="form" style="margin-top:6px"><input class="inp" type="password" id="adm-pw" autocomplete="current-password" placeholder="관리자 비밀번호" aria-label="관리자 비밀번호"><button class="btn p" id="adm-on">켜기</button></div>';
+  $('#admoff').innerHTML=on?'<div class="btns" style="margin-top:24px"><button class="btn" id="adm-off">이 기기에서 관리자 모드 끄기</button></div>':'';
+  if(on){$('#adm-re2').onclick=loadPending;$('#adm-off').onclick=()=>{try{localStorage.removeItem(ADM_KEY)}catch(e){}PENDING=[];badge();admBox();admView();toast('관리자 모드를 껐습니다.');};}
+  else{const go=async()=>{const pw=$('#adm-pw').value;if(!pw)return;try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({admin:{key:pw,op:'check'}})});const j=await r.json();
+      if(!j.ok){toast(esc(j.error||'켜지 못했습니다.'),5000);return;}try{localStorage.setItem(ADM_KEY,pw)}catch(e){}toast('관리자 모드를 켰습니다.');admBox();loadPending();}catch(e){toast('인터넷 연결을 확인하십시오.');}};
+    $('#adm-on').onclick=go;$('#adm-pw').onkeydown=e=>{if(e.key=='Enter')go();};}}
 const TYPES=['노지','해변','포구','공영주차장','유원지','강변','캠핑장','차박지'];
 function admView(){const box=$('#adm');
-  if(!admKey()){box.innerHTML='<div class="empty">관리자 모드가 꺼져 있습니다. 설정에서 켜 주십시오.</div>';return;}
+  if(!admKey()){box.innerHTML='';return;}
   if(admState=='loading'&&!PENDING.length){box.innerHTML='<div class="empty">불러오는 중…</div>';return;}
   if(admState.startsWith('err:')){box.innerHTML='<div class="empty">'+esc(admState.slice(4))+'</div><div class="btns"><button class="btn" id="adm-re">다시 불러오기</button></div>';$('#adm-re').onclick=loadPending;return;}
   if(!PENDING.length){box.innerHTML='<div class="empty">승인할 후보가 없습니다.</div>';return;}
@@ -576,6 +595,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-deci
   try{const j=await admCall({op:'decide',id,status,edits});if(!j.ok)throw new Error(j.error||'');
     PENDING=PENDING.filter(p=>p.id!=id);badge();admView();toast(status=='승인'?'승인했습니다. 지도에 올라갑니다.':'거절했습니다.');if(status=='승인')loadList();}
   catch(err){card.querySelectorAll('button').forEach(x=>x.disabled=false);toast('처리하지 못했습니다. '+esc(err.message||''),5000);}});
+
+/* ===== 홈 화면에 바로가기 ===== */
+let instEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(view=='set')instBox();});
+window.addEventListener('appinstalled',()=>{instEvt=null;toast('홈 화면에 바로가기를 만들었습니다.');if(view=='set')instBox();});
+function instBox(){const box=$('#inst');if(!box)return;
+  if(standalone()){box.innerHTML='<p class="meta">지금 홈 화면 바로가기로 열려 있습니다.</p>';return;}
+  if(instEvt){box.innerHTML='<p class="meta">홈 화면에 아이콘을 만들어 앱처럼 바로 열 수 있습니다.</p><div class="btns"><button class="btn p" id="inst-go"><i class="ti ti-device-mobile" aria-hidden="true"></i>홈 화면에 추가</button></div>';
+    $('#inst-go').onclick=async()=>{const e=instEvt;instEvt=null;e.prompt();try{await e.userChoice}catch(x){}instBox();};return;}
+  if(isIOS()){box.innerHTML='<p class="meta">아이폰·아이패드는 <b>사파리</b>에서 이렇게 하십시오.</p><ol class="meta" style="margin:6px 0 0;padding-left:20px;line-height:1.8"><li>주소창 옆 <b>공유</b> 버튼(네모에 위쪽 화살표)을 누릅니다.</li><li><b>홈 화면에 추가</b>를 누릅니다.</li><li>오른쪽 위 <b>추가</b>를 누릅니다.</li></ol>';return;}
+  box.innerHTML='<p class="meta">크롬 오른쪽 위 <b>⋮ 메뉴 → 홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 누르면 아이콘이 생깁니다. 이미 설치했다면 이 안내는 무시하셔도 됩니다.</p>';}
 
 /* ===== 공통 동작 ===== */
 let tt;function toast(html,ms){const t=$('#toast');t.innerHTML=html;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms||3500);}
@@ -601,16 +633,16 @@ function locate(openNearest){if(!navigator.geolocation){toast('이 브라우저�
 $('#nearme').addEventListener('click',()=>locate(true));
 $('#suggest').addEventListener('click',()=>openSheet('__form'));
 
-function show(v){view=v;['map','bucket','bath','trip','set','adm'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!=v));
+function show(v){view=v;['map','bucket','bath','trip','set'].forEach(k=>$('#v-'+k).classList.toggle('hide',k!=v));
   document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view==v));
-  $('#gear').setAttribute('aria-pressed',v=='set'||v=='adm');$('#chips').classList.toggle('hide',v!='map');if(v!='map')closeSheet();render();window.scrollTo({top:0});}
+  $('#gear').setAttribute('aria-pressed',v=='set');$('#chips').classList.toggle('hide',v!='map');if(v!='map')closeSheet();render();window.scrollTo({top:0});}
 document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
-$('#gear').addEventListener('click',()=>show(view=='set'||view=='adm'?'map':(admKey()&&PENDING.length?'adm':'set')));
+$('#gear').addEventListener('click',()=>{if(view=='set'){show('map');return;}setTab=admKey()&&PENDING.length?'adm':'gen';show('set');});
 function render(){$('#status').textContent=view=='map'?locMsg:'';
   if(view=='map'){chips();drawMap();plist();}
-  if(view=='bucket')bucket();if(view=='bath')baths();if(view=='trip')trip();if(view=='set')settings();if(view=='adm')admView();}
+  if(view=='bucket')bucket();if(view=='bath')baths();if(view=='trip')trip();if(view=='set'){settings();stab(setTab);}}
 
-if(location.hash=='#admin'){history.replaceState(null,'',location.pathname+location.search);if(admKey())show('adm');else{show('set');toast('관리자 모드를 먼저 켜 주십시오.');}}
+if(location.hash=='#admin'){history.replaceState(null,'',location.pathname+location.search);openAdmin();if(!admKey())toast('관리자 비밀번호를 넣어 주십시오.');}
 render();loadList().then(loadLoc);loadPending();
 }
 </script>
