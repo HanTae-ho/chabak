@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘 밤 여기</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차박하는 부부의 밤 준비, 차분하고 실용적
+   IDEA: 차 대시보드에 꽂아 두는 '오늘 밤 점검표' 카드
+   PICTURE: 제주 섬 지도 위 차박지 점, 고른 곳에서 화장실·씻을 곳까지 선
+   COLOUR and TYPE: 제주 바다 청록 + 현무암 먹색 + 감귤 주황 한 점, Gothic A1
+   LAYOUT: 위에 섬 지도, 아래 점검표 카드, 탭으로 씻을 곳·여행 일정 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#121716);--card:light-dark(#ffffff,#1b2321);--ink:light-dark(#18201e,#e8eeeb);--sub:light-dark(#56635f,#9fb0aa);--line:light-dark(#dfe5e2,#2b3633);--sea:light-dark(#0f6b6b,#3fb3a8);--seaf:light-dark(#d9eeec,#173634);--land:light-dark(#e6e2d6,#2a2f2b);--ac:#f08a24;--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--sea)}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://t1.kakaocdn.net/kakao_js_sdk/2.8.5/kakao.min.js" integrity="sha384-v6JKY3z4FUkWq21oZDHZe74YvuPk/WUrVLrDHTBojHXClOSa3iXy7sCXPY1jkFbj" crossorigin="anonymous" defer></script>
+</head>
+<body>
+<style>
+header{background:light-dark(#0f6b6b,#0d3b39);color:#fff;padding:18px 0 14px}
+header h1{font-size:clamp(28px,6vw,40px);font-weight:800}
+header p{margin:4px 0 0;opacity:.9;font-size:15px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.ctl label{font-size:14px;opacity:.9}
+.ctl input[type=date]{background:#fff;color:#18201e;border:0;border-radius:10px;padding:8px 10px;min-height:44px;font-size:16px}
+.tabs{display:flex;gap:6px;margin-top:12px;overflow-x:auto}
+.tabs button{flex:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:600}
+.tabs button[aria-selected=true]{background:#fff;color:#0f4f4f}
+</style>
+<header><div class="wrap">
+<h1>오늘 밤 여기</h1>
+<p>제주 차박 점검표 · 화장실, 씻을 곳, 해 뜨고 지는 시각을 한 장에</p>
+<div class="ctl"><label for="day">날짜</label><input type="date" id="day"><span id="dow" style="font-weight:600"></span></div>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-spot" aria-selected="true">차박지</button>
+<button role="tab" id="t-bath" aria-selected="false">씻을 곳</button>
+<button role="tab" id="t-trip" aria-selected="false">이번 여행</button>
+<button role="tab" id="t-land" aria-selected="false">육지 차박지</button>
+</div></div></header>
+
+<style>
+.mapbox{background:var(--seaf);border-bottom:1px solid var(--line)}
+.fig{position:relative;aspect-ratio:16/8.6;max-height:440px;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.isl{fill:var(--land);stroke:var(--sea);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.pin{cursor:pointer}
+.pin circle{fill:var(--card);stroke:var(--sea);stroke-width:2;vector-effect:non-scaling-stroke}
+.pin.fav circle{stroke:var(--ac)}
+.pin.on circle{fill:var(--ac);stroke:var(--ink);stroke-width:2}
+.lbl{fill:var(--ink);paint-order:stroke;stroke:var(--seaf);font-weight:600;cursor:pointer}.lbl.on{font-weight:800}
+.lnk{stroke:var(--ac);stroke-width:1.5;stroke-dasharray:4 3;fill:none;vector-effect:non-scaling-stroke}
+.poi{fill:var(--sea)}.poi.b{fill:var(--ac)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);padding:6px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<div class="mapbox" id="mapv"><div class="wrap">
+<div class="fig"><svg id="map" role="img" aria-label="제주 차박지 지도"></svg></div>
+<div class="legend"><span><i style="border:2px solid var(--sea)"></i>차박지</span><span><i style="border:2px solid var(--ac)"></i>좋아하는 곳</span><span><i style="background:var(--sea)"></i>화장실</span><span><i style="background:var(--ac)"></i>씻을 곳</span></div>
+</div></div>
+
+<style>
+main{padding:16px 0 40px}
+.list{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.list button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left}
+.list button[aria-pressed=true]{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.list small{display:block;color:var(--sub);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.card h2{font-size:clamp(24px,5vw,32px);font-weight:800}
+.meta{color:var(--sub);font-size:14px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--seaf);color:var(--ink)}
+.chip.ac{background:var(--ac);color:#1a1a1a}
+.sun{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.sun div{background:var(--seaf);border-radius:12px;padding:10px 12px}
+.sun b{display:block;font-size:26px;font-weight:800;white-space:nowrap}
+.sun span{font-size:13px;color:var(--sub)}
+.sec{margin-top:18px}
+.sec h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.row .d{font-weight:800;white-space:nowrap;text-align:right}
+.row .s{grid-column:1/-1;color:var(--sub);font-size:14px}
+.row .w{color:var(--warn);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);text-decoration:none;color:var(--ink);font-weight:600;font-size:15px}
+.btn.p{background:var(--sea);border-color:var(--sea);color:#fff}
+.note{background:var(--seaf);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px}
+.hide{display:none!important}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-size:15px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast input{display:block;width:100%;margin-top:8px;padding:8px;border-radius:8px;border:0;font-size:16px;color:#18201e;background:#fff}
+.foot{color:var(--sub);font-size:13px;margin-top:28px;line-height:1.6}
+.dayc{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.dayc b{font-size:18px;white-space:nowrap}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style>
+<main><div class="wrap">
+<section id="v-spot">
+<div class="btns" style="margin:0 0 10px"><button class="btn" id="nearme">내 위치에서 가까운 차박지</button></div>
+<div class="list" id="spots" aria-label="차박지 고르기"></div>
+<div id="detail"></div>
+</section>
+<section id="v-bath" class="hide">
+<div class="card"><h2>씻을 곳</h2><p class="meta" id="bathmeta"></p><div id="baths"></div></div>
+</section>
+<section id="v-trip" class="hide">
+<div class="card"><h2>제주 두 번째 겨울 차박</h2><p class="meta">2026년 12월 30일 ~ 2027년 1월 3일 · 날짜를 누르면 그날 차박지 점검표로 갑니다</p><div id="trip"></div></div>
+</section>
+<section id="v-land" class="hide">
+<div class="card"><h2>육지 차박지</h2><p class="meta">직접 다녀온 전남·전북·광주 차박지입니다. 2차에서 화장실·씻을 곳 자료를 붙일 예정입니다.</p><div id="land"></div></div>
+</section>
+<div id="toast" role="status" aria-live="polite" class="toast hide"></div>
+<p class="foot">"카카오내비", "네이버 내비", "티맵"은 휴대폰에 각 앱이 설치되어 있어야 열립니다. 카카오내비가 열리지 않으면 주소를 복사합니다. 거리는 직선거리입니다. 화장실은 제주시 공중화장실 자료(2025-12-31 기준)와 카카오맵, 씻을 곳 영업시간은 카카오맵(2026-12-07 확인)과 직접 다녀온 기록을 바탕으로 했습니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 전화로 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 지형과 구름에 따라 몇 분 다를 수 있습니다.</p>
+</div></main>
+
+<script>
+{
+const SPOTS=[
+{id:'jiseok',n:'우도 지석묘 앞',a:'우도',lat:33.49144,lng:126.95574,ad:'제주시 우도면 (우도지석묘)',fav:1,used:'2025-06 차박',memo:'좋아했던 곳. 천진항이 가깝습니다.',toil:'겨울 화장실 개방 여부를 우도 관광 문의(064-728-1527)로 확인하십시오.'},
+{id:'hagosu',n:'하고수동해변',a:'우도',lat:33.51386,lng:126.95736,ad:'제주시 우도면 우도해안길 807 부근',memo:'지석묘 앞 대안. 해변 탈의장 화장실이 상시 개방입니다.'},
+{id:'pyoseon',n:'표선해수욕장',a:'표선',lat:33.32751,lng:126.83742,ad:'서귀포시 표선면 표선리',fav:1,used:'2025-06, 2026-01 차박',memo:'사람이 있어 안심되는 곳. 차박지에서 바로 바다 일출이 보입니다.'},
+{id:'gwangchi',n:'광치기해변',a:'성산',lat:33.45252,lng:126.92419,ad:'서귀포시 성산읍 고성리 224-1',memo:'표선 대안. 새해 첫날 일출 때는 차가 몰려 주차가 매우 어렵습니다.'},
+{id:'hwasun',n:'화순금모래해수욕장',a:'화순·사계',lat:33.24003,lng:126.33359,ad:'서귀포시 안덕면 화순해안로 69',used:'2026-01 차박',memo:'산방산 배경. 제주할망밥상 산방산본점이 바로 옆입니다.'},
+{id:'sagye',n:'사계 해안',a:'화순·사계',lat:33.22866,lng:126.3086,ad:'서귀포시 안덕면 사계리',memo:'화순 대안. 형제섬이 보입니다.'},
+{id:'dumo',n:'두모포구 근처',a:'한경',lat:33.35813,lng:126.18338,ad:'제주시 한경면 두모리 2611-2',memo:'불멍, 차박 가능한 곳.'},
+{id:'sinchang',n:'신창리 포구',a:'한경',lat:33.33934,lng:126.16745,ad:'제주시 한경면 신창리 1460-3',memo:'화장실과 정자가 있습니다. 신창풍차해안도로에서 용담어촌계 복지회관 쪽.'},
+{id:'sinchangro',n:'신창풍차해안도로',a:'한경',lat:33.34308,lng:126.17421,ad:'제주시 한경면 신창리 1322-1',memo:'일몰 명소.'},
+{id:'geumneung',n:'금능해변',a:'한림',lat:33.39045,lng:126.23589,ad:'제주시 한림읍 금능길 119-10',memo:'두모포구 대안.'},
+{id:'sinheung',n:'신흥해수욕장 근처',a:'조천',lat:33.55196,lng:126.64854,ad:'제주시 조천읍 조함해안로 273-35',memo:''},
+{id:'hahyo',n:'하효항 무료주차장',a:'서귀포',lat:33.24855,lng:126.62074,ad:'서귀포시 하효동 (하효항)',memo:'쇠소깍이 가깝습니다.'},
+{id:'haemaji',n:'해맞이해안로 데크',a:'구좌',lat:33.5092,lng:126.9,ad:'제주시 구좌읍 해맞이해안로 (하도 부근)',memo:'위치는 하도 부근으로 잡았습니다. 실제 데크 위치를 확인하십시오.'},
+{id:'yongsu',n:'용수포구 노지',a:'한경',lat:33.32331,lng:126.1664,ad:'제주시 한경면 용수리',memo:'서쪽 바다.'},
+{id:'sanbang',n:'산방산 해변노지',a:'화순·사계',lat:33.23379,lng:126.3109,ad:'서귀포시 안덕면 사계남로216번길 28 (용머리해안 주차장)',memo:''},
+{id:'wimi70',n:'위미리 70-3',a:'남원',lat:33.27047,lng:126.69066,ad:'서귀포시 남원읍 위미리 70-3',memo:'차박 가능한 곳.'},
+{id:'wimihang',n:'위미항',a:'남원',lat:33.26992,lng:126.66145,ad:'서귀포시 남원읍 위미리',memo:''},
+{id:'sokgol',n:'속골 유원지',a:'서귀포',lat:33.24086,lng:126.52606,ad:'서귀포시 호근동 1645',memo:''},
+{id:'bomok',n:'섶섬 보이는 곳',a:'서귀포',lat:33.23661,lng:126.59841,ad:'서귀포시 보목동 609',memo:''},
+{id:'tosan',n:'소노캄제주 아래 포구',a:'표선',lat:33.30403,lng:126.78956,ad:'서귀포시 표선면 토산리 30-2',memo:'화장실이 없는 곳으로 기록되어 있습니다.'},
+{id:'onpyeong',n:'온평 포구',a:'성산',lat:33.40482,lng:126.90422,ad:'서귀포시 성산읍 온평리',memo:'일출.'}];
+
+const T=[ // 화장실: 이름, 위도, 경도, 개방, 출처(1=제주시 공공데이터, 2=카카오맵)
+['천진항',33.49186,126.95018,'상시',1],['홍조단괴 탈의장(서빈백사)',33.50305,126.94332,'상시',1],['산호사',33.5019,126.94381,'상시',1],['하고수동 탈의장',33.51386,126.95736,'상시',1],['비양동 탈의장',33.51225,126.95968,'상시',1],['안비양',33.5147,126.96878,'상시',1],['오봉리 전흘동 광장',33.51913,126.95035,'상시',1],['김진사 생가터',33.50237,126.95944,'상시',1],['검멀레',33.49813,126.96662,'상시',1],['검멀레 주차장',33.49773,126.96845,'상시',1],['쪽제비동산',33.50157,126.96879,'상시',1],['우도봉담수장',33.49667,126.96213,'상시',1],['우도봉',33.49302,126.96012,'상시',1],['톨칸이',33.49153,126.95623,'상시',1],
+['두모리포구',33.35683,126.18245,'상시',1],['신창싱계물',33.34281,126.17446,'상시',1],['용당포구',33.33663,126.16526,'상시',1],['용수절부암',33.32286,126.16693,'상시',1],['올레13코스',33.32493,126.19434,'상시',1],['자구네포구',33.30927,126.16544,'상시',1],['고산엉알',33.30284,126.16599,'상시',1],['고산수월봉',33.2945,126.16371,'상시',1],
+['금능해수욕장',33.39007,126.23592,'상시',1],['금능리포구',33.38968,126.22899,'상시',1],['월령포구',33.38062,126.21484,'상시',1],['월령주차장',33.37631,126.21434,'상시',1],
+['소금밭(신흥리해수욕장)',33.55148,126.64854,'상시',1],['관곶',33.55325,126.64429,'상시',1],['서우봉해변 관리사무소',33.54248,126.67003,'상시',1],['서우봉해변야영장',33.54433,126.67404,'상시',1],
+['하도해수욕장(창흥동)',33.51356,126.8988,'상시',1],['하도어촌체험어장',33.51989,126.90121,'상시',1],['지미봉주차장',33.49741,126.90553,'상시',1],['세화항포구',33.52776,126.85677,'상시',1],['세화리해수욕장',33.52477,126.86201,'상시',1],['평대해수욕장',33.53293,126.84076,'상시',1],['월정해수욕장',33.5551,126.79795,'상시',1],['김녕해수욕장',33.55702,126.75988,'상시',1],['다랑쉬오름',33.47502,126.82652,'상시',1],
+['표선해수욕장 화장실',33.32515,126.84007,'',2],['화순금모래해변 클린화장실',33.24085,126.33393,'',2],['사계리 공용화장실',33.23661,126.31167,'',2],['산이수동 공중화장실',33.20611,126.2894,'',2],['송악산 화장실',33.20373,126.28816,'',2],['위미항 공중화장실',33.27107,126.65887,'',2],['하효항 공중화장실',33.25026,126.62128,'',2],['성산 열린 화장실(오조로)',33.46306,126.9196,'',2],['성산일출해양도립공원 개방화장실',33.46303,126.93655,'',2]];
+
+const B=[ // 씻을 곳: 이름, 구역, 종류, 위도, 경도, 시간, 휴무요일(0=일), 전화, 요금, 메모, 카카오id
+['하고수동 썬비치펜션 샤워','우도','펜션 샤워',33.5139,126.9574,'',null,'','1인 5,000원','2025-06 이용. 겨울 운영은 전화로 확인',''],
+['성산포수협 표선복지회관목욕탕','표선','목욕탕',33.32406,126.83157,'',1,'','1인 7,000원','2026-01 이용','15982054'],
+['소노캄 제주 사우나','표선','호텔 사우나',33.30543,126.79199,'07:00~20:00',null,'','','','1074005433'],
+['해비치 스파아라','표선','호텔 스파',33.32207,126.84513,'13:00~22:00',null,'064-780-8536','','','13026214'],
+['제주힐링매니아','표선','찜질방',33.32562,126.83368,'10:00~21:00',0,'064-787-5747','','월~토 영업','1361082520'],
+['제주참숯가마찜질방','성산','찜질방',33.36914,126.86342,'24시간',null,'064-783-0756','','','1248845593'],
+['제주아리마찜질방','성산','찜질방',33.44156,126.91066,'24시간',null,'064-784-5579','','','25429375'],
+['동남탕','성산','목욕탕',33.45011,126.91329,'',1,'','','','8914012'],
+['남원사우나','남원','목욕탕',33.27929,126.7176,'',null,'','','','8880770'],
+['동홍힐링사우나','서귀포','목욕탕',33.25111,126.57358,'05:00~20:30',4,'064-733-7350','','','796859456'],
+['현대목욕탕','서귀포','목욕탕',33.25668,126.57611,'05:50~21:00',3,'','','','9640699'],
+['서귀포 JS호텔 라메르사우나','서귀포','호텔 사우나',33.25142,126.51029,'',null,'','','2025-06 이용','370303443'],
+['화순목욕탕','화순·사계','목욕탕',33.24547,126.33605,'06:30~20:00',null,'064-794-8884','','2026-01 이용','11207545'],
+['얼수명촌 화순사우나','화순·사계','목욕탕',33.25683,126.32896,'06:00~20:00',null,'064-794-2411','','','1908487290'],
+['힐스템 안덕점','화순·사계','찜질방',33.24895,126.32206,'10:00~23:00',null,'064-902-3202','','','2071261809'],
+['제주산방산탄산온천','화순·사계','온천',33.24891,126.29874,'',null,'','','','11273772'],
+['대정맑은해수사우나','대정','목욕탕',33.21971,126.24857,'05:30~20:30',null,'064-792-6700','','','1192068014'],
+['성천사우나','대정','목욕탕',33.22334,126.25727,'05:30~21:00',null,'064-794-2408','','','8374585'],
+['한림수협 사우나','한림','목욕탕',33.41477,126.26012,'06:00~20:00',null,'064-795-0600','','','469084426'],
+['새한라사우나','한림','목욕탕',33.41122,126.26495,'05:00~21:00',null,'064-796-8489','','','11742417'],
+['한림탕','한림','목욕탕',33.41608,126.26431,'05:30~20:00',null,'064-796-2420','','','9599234'],
+['한경농협 건강증진센터','한경','목욕탕',33.34679,126.19004,'',null,'064-773-1337','','','1073424474'],
+['혼모심 사우나헬스','조천','목욕탕',33.53698,126.63886,'05:30~20:00',null,'','','','1183260961'],
+['소노벨제주 호텔사우나','조천','호텔 사우나',33.54138,126.67181,'06:00~20:00',null,'064-780-5063','','','815149053'],
+['김녕 용암해수사우나','구좌','목욕탕',33.55668,126.7559,'05:30~21:00',null,'','','','1542271483']];
+
+const ADDR={"하고수동 썬비치펜션 샤워": "제주시 우도면 하고수동해수욕장", "성산포수협 표선복지회관목욕탕": "서귀포시 표선면 표선관정로 105-2", "소노캄 제주 사우나": "서귀포시 표선면 일주동로 6347-17", "해비치 스파아라": "서귀포시 표선면 민속해안로 537", "제주힐링매니아": "서귀포시 표선면 표선중앙로 92", "제주참숯가마찜질방": "서귀포시 성산읍 삼달로 47", "제주아리마찜질방": "서귀포시 성산읍 난고로34번길 90-20", "동남탕": "서귀포시 성산읍 고성동서로56번길 4", "남원사우나": "서귀포시 남원읍 남한로 5", "동홍힐링사우나": "서귀포시 태평로 524", "현대목욕탕": "서귀포시 동홍남로 74", "서귀포 JS호텔 라메르사우나": "서귀포JS호텔", "화순목욕탕": "서귀포시 안덕면 화순중앙로 76", "얼수명촌 화순사우나": "서귀포시 안덕면 화순서서로 69", "힐스템 안덕점": "서귀포시 안덕면 사계신항로 18", "제주산방산탄산온천": "서귀포시 안덕면 사계북로41번길 192", "대정맑은해수사우나": "서귀포시 대정읍 신영로36번길 57", "성천사우나": "서귀포시 대정읍 상모로290번길 9", "한림수협 사우나": "제주시 한림읍 한림해안로 127", "새한라사우나": "제주시 한림읍 문교길 3", "한림탕": "제주시 한림읍 한림로 685-10", "한경농협 건강증진센터": "제주시 한경면 신한로 76", "혼모심 사우나헬스": "제주시 조천읍 신북로 246-1", "소노벨제주 호텔사우나": "제주시 조천읍 신북로 577", "김녕 용암해수사우나": "제주시 구좌읍 김녕로21길 8", "천진항": "제주시 우도면 연평리 2652-1", "홍조단괴 탈의장(서빈백사)": "제주시 우도면 우도해안길 256", "산호사": "제주시 우도면 연평리 2515-5", "하고수동 탈의장": "제주시 우도면 우도해안길 807", "비양동 탈의장": "제주시 우도면 연평리 682-6", "안비양": "제주시 우도면 연평리 5-1", "오봉리 전흘동 광장": "제주시 우도면 연평리 890-2", "김진사 생가터": "제주시 우도면 영일진사길 76", "검멀레": "제주시 우도면 우도해안길 1142", "검멀레 주차장": "제주시 우도면 연평리 312", "쪽제비동산": "제주시 우도면 연평리 299", "우도봉담수장": "제주시 우도면 영일길 80-34", "우도봉": "제주시 우도면 연평리 산 27-3", "톨칸이": "제주시 우도면 연평리 1723", "두모리포구": "제주시 한경면 두모11길 51", "신창싱계물": "제주시 한경면 신창리 1481", "용당포구": "제주시 한경면 용수리 3891-3", "용수절부암": "제주시 한경면 용수리 4274-2", "올레13코스": "제주시 한경면 신정로 124-2", "자구네포구": "제주시 한경면 노을해안로 1161", "고산엉알": "제주시 한경면 노을해안로 1032-20", "고산수월봉": "제주시 한경면 고산리 3758-2", "금능해수욕장": "제주시 한림읍 금능길 119-10", "금능리포구": "제주시 한림읍 금능7길 14-8", "월령포구": "제주시 한림읍 월령리 344-2", "월령주차장": "제주시 한림읍 월령안길 27", "소금밭(신흥리해수욕장)": "제주시 조천읍 신흥리 731-9", "관곶": "제주시 조천읍 신흥리 792-2", "서우봉해변 관리사무소": "제주시 조천읍 조함해안로 534", "서우봉해변야영장": "제주시 조천읍 조함해안로 585", "하도해수욕장(창흥동)": "제주시 구좌읍 해맞이해안로 1973", "하도어촌체험어장": "제주시 구좌읍 하도리 22-4", "지미봉주차장": "제주시 구좌읍 종달리 산2", "세화항포구": "제주시 구좌읍 해맞이해안로 1391", "세화리해수욕장": "제주시 구좌읍 세화리 1381-2", "평대해수욕장": "제주시 구좌읍 해맞이해안로 1185", "월정해수욕장": "제주시 구좌읍 해맞이해안로 485", "김녕해수욕장": "제주시 구좌읍 해맞이해안로 9", "다랑쉬오름": "제주시 구좌읍 세화리 2705", "표선해수욕장 화장실": "서귀포시 표선면 민속해안로 615", "화순금모래해변 클린화장실": "서귀포시 안덕면 화순해안로 69", "사계리 공용화장실": "서귀포시 안덕면 사계리 187-3", "산이수동 공중화장실": "서귀포시 대정읍 상모리 165-2", "송악산 화장실": "서귀포시 대정읍 상모리 186-4", "위미항 공중화장실": "서귀포시 남원읍 위미리 2937-2", "하효항 공중화장실": "서귀포시 쇠소깍로 151-3", "성산 열린 화장실(오조로)": "서귀포시 성산읍 오조로80번길 47", "성산일출해양도립공원 개방화장실": "서귀포시 성산읍 일출로 284-15"};
+const SEE={'우도':['서빈백사','하고수동해변','검멀레해변','우도봉','비양도'],'성산':['성산일출봉','섭지코지','광치기해변','빛의 벙커','다랑쉬오름'],'표선':['큰엉해안경승지','이승이오름','동백포레스트','제주동백수목원','머체왓숲길'],'남원':['큰엉해안경승지','쇠소깍','이승이오름','동백포레스트','제주동백수목원'],'서귀포':['쇠소깍','천지연폭포','서귀포매일올레시장','외돌개','섶섬'],'화순·사계':['박수기정','용머리해안','송악산','사계 해안도로','대포주상절리'],'한경':['신창풍차해안도로','수월봉','신도포구','해거름전망대','금능해변'],'한림':['금능해변','협재해변','신창풍차해안도로','한림공원'],'조천':['함덕해수욕장','서우봉','닭머르','비자림'],'구좌':['하도해수욕장','지미봉','비자림','비밀의 숲','다랑쉬오름']};
+
+const TRIP=[['2026-12-30','12/30(수)','jiseok','성산 장보기·충전 → 우도 입도, 서빈백사·하고수동·검멀레·우도봉'],['2026-12-31','12/31(목)','pyoseon','우도 일출 → 섭지코지 → 다랑쉬오름 → 비밀의 숲 → 표선 목욕탕'],['2027-01-01','1/1(금)','hwasun','표선 해돋이 → 큰엉 → 이승이오름 → 동백포레스트 → 박수기정'],['2027-01-02','1/2(토)','dumo','화순목욕탕 → 용머리·송악산 → 신도포구 → 수월봉 → 신창 일몰'],['2027-01-03','1/3(일)','','바리메오름 → 관음사 → 은희네 해장국 → 제주항 13:40 출항']];
+
+const LAND=[['고창 구시포해수욕장','전북 고창군','','2025-05, 2025-09','해수욕장 보이는 곳, 편의점 있음'],['고창 동호해수욕장','전북 고창군','','2025-05','지정 자리는 예약제(자리당 약 5만원), 선착장 쪽 이용'],['무안 톱머리해수욕장 선착장','전남 무안군','','2025-05',''],['영광 백바위해수욕장','전남 영광군 염산면 칠산로 909-17','','2025-09','노을, 노을전망대 근처도 가능'],['무안 홀통유원지','전남 무안군 현경면 오류리 산2-1','있음(소나무밭 입구)','2025-09','무료, 매점에서 쓰레기봉투'],['나주 석관정나루터','전남 나주시 다시면 동당리 847','있음','2025-11','물멍, 영산강 억새밭'],['극락강 둔치주차장','광주 광산구 우산동 12','있음','2025-11',''],['무안 식영정나루','전남 무안군 몽탄면 이산리 612','있음','2025-11','노지치고 쾌적, 느러지 전망대 가까움'],['무안 조금나루유원지','전남 무안군 망운면 송현리','있음(개수대도)','','후보(미방문)']];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DOW='일월화수목금토';
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x));};
+const fd=k=>k<1?Math.round(k*1000/10)*10+'m':k.toFixed(1)+'km';
+function sun(y,m,d,lat,lng,rise){const r=Math.PI/180;const N=Math.floor((Date.UTC(y,m-1,d)-Date.UTC(y,0,0))/864e5);const lh=lng/15;const t=N+((rise?6:18)-lh)/24;const M=0.9856*t-3.289;let L=M+1.916*Math.sin(M*r)+0.02*Math.sin(2*M*r)+282.634;L=(L%360+360)%360;let RA=Math.atan(0.91764*Math.tan(L*r))/r;RA=(RA%360+360)%360;RA+=Math.floor(L/90)*90-Math.floor(RA/90)*90;RA/=15;const sd=0.39782*Math.sin(L*r),cd=Math.cos(Math.asin(sd));const ch=(Math.cos(90.833*r)-sd*Math.sin(lat*r))/(cd*Math.cos(lat*r));let H=Math.acos(ch)/r;if(rise)H=360-H;H/=15;const TT=H+RA-0.06571*t-6.622;const U=((TT-lh)%24+24)%24;const lo=(U+9)%24;let hh=Math.floor(lo),mm=Math.round((lo-hh)*60);if(mm==60){hh=(hh+1)%24;mm=0}return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parts=()=>{const [y,m,d]=$('#day').value.split('-').map(Number);return {y,m,d,w:new Date(y,m-1,d).getDay()}};
+const kTo=(n,la,lo)=>'https://map.kakao.com/link/to/'+encodeURIComponent(n)+','+la+','+lo;
+const kMap=(n,la,lo)=>'https://map.kakao.com/link/map/'+encodeURIComponent(n)+','+la+','+lo;
+const kSearch=q=>'https://map.kakao.com/link/search/'+encodeURIComponent(q);
+const naviQ=s=>{const a=(s.ad||'').replace(/\(.*?\)/g,'').trim();return /\d/.test(a)?a:s.n;};
+const cpBtn=(t,label,pri)=>'<button class="btn'+(pri?' p':'')+'" data-copy="'+esc(t)+'">'+(label||'카카오내비용 복사')+'</button>';
+const KAKAO_JS_KEY='a5863b957878db3cef112e6c0e59d600'; // 카카오 개발자 사이트에서 받은 JavaScript 키를 넣습니다
+function kakaoReady(){try{if(!KAKAO_JS_KEY||!window.Kakao)return false;if(!Kakao.isInitialized())Kakao.init(KAKAO_JS_KEY);return Kakao.isInitialized();}catch(e){return false}}
+const naviBtn=(n,la,lo,t,pri)=>'<button class="btn'+(pri?' p':'')+'" data-navi="'+esc(n)+'" data-lat="'+la+'" data-lng="'+lo+'" data-copy="'+esc(t)+'">카카오내비</button>';
+const tmBtn=(n,q)=>{const a=q||ADDR[n]||('제주 '+n);return '<button class="btn" data-tmap="'+esc(a)+'">티맵</button>';};
+const nvBtn=(n,la,lo)=>'<a class="btn" href="nmap://navigation?dlat='+la+'&dlng='+lo+'&dname='+encodeURIComponent(n)+'&appname='+encodeURIComponent('https://hantae-ho.github.io/chabak/')+'">네이버 내비</a>';
+const nSearch=q=>'https://map.naver.com/p/search/'+encodeURIComponent(q);
+
+let cur=store.get('ohy-spot')||'pyoseon';
+if(!SPOTS.find(s=>s.id==cur))cur='pyoseon';
+
+// 지도
+const X0=126.14,X1=126.99,Y0=33.18,Y1=33.58,CW=Math.cos(33.4*Math.PI/180);
+const VW=Math.round((X1-X0)*CW*1000),VH=Math.round((Y1-Y0)*1000);
+const px=(la,lo)=>[((lo-X0)*CW*1000).toFixed(1),((Y1-la)*1000).toFixed(1)];
+const COAST=[[33.52,126.53],[33.535,126.6],[33.55,126.65],[33.543,126.67],[33.558,126.75],[33.556,126.8],[33.535,126.84],[33.527,126.86],[33.512,126.893],[33.497,126.905],[33.482,126.915],[33.472,126.927],[33.463,126.938],[33.456,126.943],[33.449,126.93],[33.42,126.915],[33.4,126.905],[33.36,126.87],[33.325,126.845],[33.3,126.79],[33.28,126.74],[33.268,126.69],[33.255,126.64],[33.245,126.6],[33.238,126.56],[33.236,126.52],[33.24,126.46],[33.245,126.42],[33.235,126.37],[33.236,126.33],[33.22,126.3],[33.2,126.285],[33.215,126.25],[33.24,126.22],[33.27,126.18],[33.295,126.162],[33.323,126.164],[33.343,126.17],[33.36,126.185],[33.39,126.23],[33.415,126.262],[33.45,126.3],[33.468,126.335],[33.488,126.4],[33.505,126.45],[33.515,126.49]];
+const UDO=[[33.4905,126.949],[33.497,126.94],[33.505,126.938],[33.514,126.945],[33.521,126.955],[33.519,126.968],[33.51,126.974],[33.498,126.973],[33.4895,126.963]];
+const SHORT={jiseok:'우도 지석묘',hagosu:'하고수동',pyoseon:'표선',gwangchi:'광치기',hwasun:'화순',sagye:'사계',dumo:'두모포구',sinchang:'신창포구',sinchangro:'신창풍차',geumneung:'금능',sinheung:'신흥',hahyo:'하효항',haemaji:'하도 데크',yongsu:'용수',sanbang:'산방산',wimi70:'위미 70-3',wimihang:'위미항',sokgol:'속골',bomok:'보목',tosan:'토산',onpyeong:'온평'};
+const poly=a=>a.map(p=>px(p[0],p[1]).join(',')).join(' ');
+function drawMap(){
+  const m=$('#map');const sc=Math.max(0.2,(m.clientWidth||VW)/VW);const u=v=>+(v/sc).toFixed(1);
+  const s=SPOTS.find(x=>x.id==cur);
+  const nt=T.map(t=>[t,km(s.lat,s.lng,t[1],t[2])]).sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<=5).slice(0,3);
+  const nb=B.map(b=>[b,km(s.lat,s.lng,b[3],b[4])]).sort((a,b)=>a[1]-b[1]).filter((x,i)=>x[1]<=20||i==0).slice(0,2);
+  const [sx,sy]=px(s.lat,s.lng).map(Number);
+  let h='<polygon class="isl" points="'+poly(COAST)+'"/><polygon class="isl" points="'+poly(UDO)+'"/>';
+  const [hx,hy]=px(33.362,126.533).map(Number);
+  h+='<path d="M'+(hx-u(16))+' '+(hy+u(6))+' L'+hx+' '+(hy-u(9))+' L'+(hx+u(16))+' '+(hy+u(6))+'" fill="none" stroke="var(--sub)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><text x="'+hx+'" y="'+(hy+u(20))+'" text-anchor="middle" font-size="'+u(11)+'" fill="var(--sub)">한라산</text>';
+  nt.concat(nb).forEach(([p])=>{const la=p.length==5?p[1]:p[3],lo=p.length==5?p[2]:p[4];const [x,y]=px(la,lo);h+='<line class="lnk" x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'"/>';});
+  nt.forEach(([t])=>{const [x,y]=px(t[1],t[2]);h+='<circle class="poi" cx="'+x+'" cy="'+y+'" r="'+u(3.5)+'"/>';});
+  nb.forEach(([b])=>{const [x,y]=px(b[3],b[4]);h+='<circle class="poi b" cx="'+x+'" cy="'+y+'" r="'+u(4.5)+'"/>';});
+  const order=SPOTS.slice().sort((a,b)=>(b.id==cur)-(a.id==cur)||(b.fav||0)-(a.fav||0));
+  const boxes=[],pins=[],labels=[];
+  order.forEach(p=>{const [x,y]=px(p.lat,p.lng).map(Number);const on=p.id==cur;const r=u(on?8:5.5);
+    pins.push('<g class="pin'+(p.fav?' fav':'')+(on?' on':'')+'" data-id="'+p.id+'" tabindex="0" role="button" aria-label="'+esc(p.n)+'"><circle cx="'+x+'" cy="'+y+'" r="'+r+'"/></g>');
+    const fs=u(on?13:10.5),txt=SHORT[p.id]||p.n,w=txt.length*fs*0.95,g=u(3);
+    const cand=[[x,y-r-g,'middle'],[x+r+g,y+fs*0.35,'start'],[x-r-g,y+fs*0.35,'end'],[x,y+r+g+fs*0.8,'middle']];
+    for(const [tx,ty,an] of cand){const x0=an=='middle'?tx-w/2:an=='start'?tx:tx-w;const bx=[x0,ty-fs*0.85,x0+w,ty+fs*0.2];
+      if(bx[0]<0||bx[2]>VW||bx[1]<0||bx[3]>VH)continue;
+      if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;
+      boxes.push(bx);labels.push('<text class="lbl'+(on?' on':'')+'" data-id="'+p.id+'" x="'+tx.toFixed(1)+'" y="'+ty.toFixed(1)+'" text-anchor="'+an+'" font-size="'+fs+'" stroke-width="'+u(3)+'">'+esc(txt)+'</text>');break;}
+  });
+  m.setAttribute('viewBox','0 0 '+VW+' '+VH);m.innerHTML=h+pins.reverse().join('')+labels.join('');
+}
+const mapRO=new ResizeObserver(()=>drawMap());mapRO.observe($('#map'));
+$('#map').addEventListener('click',e=>{const g=e.target.closest('.pin,.lbl');if(g)pick(g.dataset.id)});
+$('#map').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key=='Enter'||e.key==' ')){e.preventDefault();pick(g.dataset.id)}});
+
+function list(){ $('#spots').innerHTML=SPOTS.map(s=>'<button aria-pressed="'+(s.id==cur)+'" data-id="'+s.id+'">'+esc(s.n)+'<small>'+esc(s.a)+(s.fav?' · ♥':'')+'</small></button>').join(''); }
+$('#spots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+
+function bathLine(b,dist){const {w}=parts();const off=b[6]!==null&&b[6]==w;const hrs=b[5]?b[5]:'영업시간 확인 필요';
+  return '<div class="row"><div><b>'+esc(b[0])+'</b> <span class="chip">'+esc(b[2])+'</span></div><div class="d">'+(dist!=null?fd(dist):'')+'</div><div class="s">'+(off?'<span class="w">오늘('+DOW[w]+') 휴무</span> · ':'')+esc(hrs)+(b[6]!==null&&!off?' · '+DOW[b[6]]+'요일 휴무':'')+(b[8]?' · '+esc(b[8]):'')+(b[9]?' · '+esc(b[9]):'')+(b[7]?' · <span style="white-space:nowrap">전화 '+esc(b[7])+'</span>':'')+'</div><div class="s btns">'+naviBtn(b[0],b[3],b[4],ADDR[b[0]]||b[0])+nvBtn(b[0],b[3],b[4])+tmBtn(b[0])+(b[10]?'<a class="btn" href="https://place.map.kakao.com/'+b[10]+'">상세·영업시간</a>':'')+'</div></div>';}
+
+function detail(){
+  const s=SPOTS.find(x=>x.id==cur);const {y,m,d,w}=parts();
+  const nt=T.map(t=>[t,km(s.lat,s.lng,t[1],t[2])]).sort((a,b)=>a[1]-b[1]).filter(x=>x[1]<=5).slice(0,3);
+  const nb=B.map(b=>[b,km(s.lat,s.lng,b[3],b[4])]).sort((a,b)=>a[1]-b[1]).filter((x,i)=>x[1]<=20||i==0).slice(0,3);
+  const trip=TRIP.find(t=>t[2]==s.id);
+  const near=nt[0]?nt[0][1]:99;
+  let h='<div class="card"><h2>'+esc(s.n)+'</h2><div class="meta">'+esc(s.ad)+'</div><div class="chips"><span class="chip">'+esc(s.a)+'</span>'+(s.fav?'<span class="chip ac">좋아하는 곳</span>':'')+(s.used?'<span class="chip">'+esc(s.used)+'</span>':'')+(trip?'<span class="chip ac">이번 여행 '+esc(trip[1])+'</span>':'')+'<span class="chip">화장실 '+(near<0.5?'가까움':near<1.5?'조금 걸음':'멂')+'</span></div>';
+  h+='<div class="sun"><div><span>해 뜨는 시각 · '+m+'/'+d+'('+DOW[w]+')</span><b>'+sun(y,m,d,s.lat,s.lng,1)+'</b></div><div><span>해 지는 시각</span><b>'+sun(y,m,d,s.lat,s.lng,0)+'</b></div></div>';
+  if(s.memo)h+='<div class="note">'+esc(s.memo)+'</div>';
+  h+='<div class="btns">'+naviBtn(s.n,s.lat,s.lng,naviQ(s),1)+nvBtn(s.n,s.lat,s.lng)+tmBtn(s.n,naviQ(s))+'<a class="btn" href="'+kMap(s.n,s.lat,s.lng)+'">지도에서 보기</a></div>';
+  h+='<div class="sec"><h3>화장실</h3>'+(s.toil?'<div class="note">'+esc(s.toil)+'</div>':'')+nt.map(([t,k])=>'<div class="row"><div><b>'+esc(t[0])+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+(t[3]?esc(t[3])+' 개방':'개방시간 확인 필요')+' · '+(t[4]==1?'제주시 공중화장실 자료':'카카오맵')+'</div><div class="s btns">'+naviBtn(t[0],t[1],t[2],ADDR[t[0]]||t[0])+nvBtn(t[0],t[1],t[2])+tmBtn(t[0])+'</div></div>').join('')+(nt.length?'':'<div class="note">5km 안에 확인된 화장실 자료가 없습니다. 아래 버튼으로 근처 화장실을 찾아보십시오.</div><div class="btns"><a class="btn" href="'+kSearch(s.n+' 화장실')+'">카카오맵에서 화장실 찾기</a></div>')+'</div>';
+  h+='<div class="sec"><h3>씻을 곳</h3>'+nb.map(([b,k])=>bathLine(b,k)).join('')+'</div>';
+  h+='<div class="sec"><h3>근처에서 찾기</h3><div class="btns"><a class="btn" href="'+kSearch(s.a+' 전기차 급속충전소')+'">전기차 충전소</a><a class="btn" href="'+kSearch(s.a+' 하나로마트')+'">하나로마트</a><a class="btn" href="'+kSearch(s.a+' 편의점')+'">편의점</a><a class="btn" href="'+kSearch(s.a+' 맛집')+'">식당</a></div></div>';
+  const see=SEE[s.a]||[];
+  if(see.length)h+='<div class="sec"><h3>주변 관광지</h3><div class="btns">'+see.map(n=>'<a class="btn" href="'+kSearch('제주 '+n)+'">'+esc(n)+'</a>').join('')+'</div></div>';
+  h+='<div class="sec"><h3>내 메모</h3><textarea id="memo" placeholder="다녀온 느낌, 주차 위치, 다음에 챙길 것">'+esc(store.get('ohy-memo-'+s.id)||'')+'</textarea><div class="meta" id="saved">이 휴대폰 브라우저에만 저장됩니다.</div></div></div>';
+  $('#detail').innerHTML=h;
+  $('#memo').addEventListener('input',e=>{store.set('ohy-memo-'+s.id,e.target.value);$('#saved').textContent='저장했습니다 · 이 휴대폰 브라우저에만 저장됩니다.'});
+}
+
+function baths(){const {w}=parts();const areas=[...new Set(B.map(b=>b[1]))];
+  $('#bathmeta').textContent=DOW[w]+'요일 기준으로 휴무를 표시합니다. 구역별로 모았습니다.';
+  $('#baths').innerHTML=areas.map(a=>'<div class="sec"><h3>'+esc(a)+'</h3>'+B.filter(b=>b[1]==a).map(b=>bathLine(b,null)).join('')+'</div>').join('');}
+
+function trip(){ $('#trip').innerHTML=TRIP.map(t=>{const s=SPOTS.find(x=>x.id==t[2]);const [y,m,d]=t[0].split('-').map(Number);return '<div class="dayc"><b>'+esc(t[1])+'</b><div>'+esc(t[3])+(s?'<div class="meta">차박: '+esc(s.n)+' · 일몰 '+sun(y,m,d,s.lat,s.lng,0)+' · 다음 날 일출 '+sun(y,m,d+1,s.lat,s.lng,1)+'</div><div class="btns"><button class="btn p" data-go="'+t[2]+'" data-day="'+t[0]+'">이날 점검표 보기</button></div>':'<div class="meta">차박 없음 · 충전율 50% 이하로 제주항 도착</div>')+'</div></div>';}).join('');}
+$('#trip').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;$('#day').value=b.dataset.day;setDow();show('spot');pick(b.dataset.go);window.scrollTo({top:0});});
+
+function land(){ $('#land').innerHTML=LAND.map(l=>'<div class="row"><div><b>'+esc(l[0])+'</b></div><div class="d"></div><div class="s">'+esc(l[1])+(l[2]?' · 화장실 '+esc(l[2]):'')+(l[3]?' · '+esc(l[3])+' 차박':'')+(l[4]?' · '+esc(l[4]):'')+'</div><div class="s btns"><a class="btn" href="'+kSearch(l[0])+'">카카오맵</a></div></div>').join(''); }
+
+function pick(id){cur=id;store.set('ohy-spot',id);list();drawMap();detail();const b=$('#spots button[aria-pressed=true]');if(b)b.scrollIntoView({block:'nearest',inline:'center'});}
+function show(v){['spot','bath','trip','land'].forEach(k=>{$('#v-'+k).classList.toggle('hide',k!=v);$('#t-'+k).setAttribute('aria-selected',k==v)});$('#mapv').classList.toggle('hide',v!='spot');if(v=='bath')baths();}
+['spot','bath','trip','land'].forEach(k=>$('#t-'+k).addEventListener('click',()=>show(k)));
+function setDow(){const {m,d,w}=parts();$('#dow').textContent=m+'월 '+d+'일 ('+DOW[w]+')';}
+$('#day').addEventListener('change',()=>{if(!$('#day').value)$('#day').value=today();setDow();detail();baths();});
+
+$('#nearme').addEventListener('click',()=>{if(!navigator.geolocation){toast('이 브라우저는 위치 기능을 지원하지 않습니다.');return;}toast('위치를 확인하는 중입니다…',8000);
+  navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;const r=SPOTS.map(s=>[s,km(la,lo,s.lat,s.lng)]).sort((a,b)=>a[1]-b[1]);pick(r[0][0].id);toast('가장 가까운 차박지: <b>'+esc(r[0][0].n)+'</b> ('+fd(r[0][1])+')<br>다음: '+r.slice(1,3).map(x=>esc(x[0].n)+' '+fd(x[1])).join(', '),6000);},
+  ()=>toast('위치를 가져오지 못했습니다. 휴대폰 설정에서 브라우저의 위치 권한을 켜 주십시오.',6000),{enableHighAccuracy:true,timeout:10000});});
+let tt;function toast(html,ms){const t=$('#toast');t.innerHTML=html;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms||3500);}
+document.addEventListener('click',async e=>{const tm=e.target.closest('[data-tmap]');if(tm){const a=tm.dataset.tmap;try{await navigator.clipboard.writeText(a);toast('티맵을 엽니다. 검색이 안 되면 붙여 넣으십시오: <b>'+esc(a)+'</b>',4000);}catch(err){}location.href='tmap://search?name='+encodeURIComponent(a);return;}
+  const b=e.target.closest('[data-copy]');if(!b)return;const txt=b.dataset.copy;
+  if(b.dataset.navi&&kakaoReady()){try{Kakao.Navi.start({name:b.dataset.navi,x:+b.dataset.lng,y:+b.dataset.lat,coordType:'wgs84'});return;}catch(err){}}
+  try{await navigator.clipboard.writeText(txt);toast('복사했습니다: <b>'+esc(txt)+'</b><br>카카오내비를 열고 검색창에 붙여 넣으십시오.');}
+  catch(err){toast('자동 복사가 막혔습니다. 아래 글자를 길게 눌러 복사하십시오.<input readonly value="'+esc(txt)+'">',9000);const i=$('#toast input');if(i){i.focus();i.select();}}});
+$('#day').value=today();setDow();list();drawMap();detail();trip();land();
+}
+</script>
+</body>
+</html>
