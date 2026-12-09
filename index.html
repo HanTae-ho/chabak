@@ -137,6 +137,7 @@ details.fold summary{font-size:15px}
 <div class="morebox hide" id="morebox"><div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" id="f-heart" aria-pressed="false">♥4 이상</button>
 <button class="chip" id="f-new" aria-pressed="false">안 가 본 곳</button>
 <button class="chip" id="f-fire" aria-pressed="false"><i class="ti ti-flame" aria-hidden="true"></i>불 가능</button>
+<button class="chip" id="f-bathf" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳 10km</button>
 <span id="thc" style="display:contents"></span></div></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </div>
@@ -719,7 +720,7 @@ function blogHtml(s){const b=BLOG[s.id];
   return '<div class="blog">'+(b.items||[]).map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d+' · '+x.b)+'</small></a>').join('')+'</div><p class="meta">다음 블로그 · 글쓴이 경험 기준</p>';}
 
 /* ===== 화면 상태 ===== */
-const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false};
+const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false};
 
 function filtered(){
   let a=query?PLACES.filter(p=>(p.n+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.th||[]).join(' ')).includes(query)):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
@@ -729,7 +730,7 @@ function filtered(){
   if(F.isnew)a=a.filter(p=>!Store.heart(p.id)&&!Store.visits(p.id).length);
   if(F.sleep)a=a.filter(p=>/[○△]/.test(sleepRule(p)));
   if(F.fire)a=a.filter(p=>/[○△]/.test(p.fire||''));
-  if(F.bath)a=a.filter(p=>nearB(pLoc(p)).length>0);
+  if(F.bathf)a=a.filter(p=>nearB(pLoc(p)).length>0);
   if(F.th)a=a.filter(p=>(p.th||[]).includes(F.th));
   if(F.tonight)a=a.filter(p=>sleepRule(p)=='○'&&TW[p.id]&&TW[p.id].ok);
   const dist=p=>{const l=pLoc(p);return me&&l?km(me.lat,me.lng,l.lat,l.lng):1e9};
@@ -748,7 +749,7 @@ function chips(){
   $('#gu').innerHTML='<option value="전체">구역 전체</option>'+gus.map(g=>'<option'+(g==gu?' selected':'')+'>'+esc(g)+'</option>').join('');
   $('#gu').classList.toggle('on',gu!='전체');
   for(const k of ['bucket','toilet','heart','sleep','fire']) $('#f-'+k).setAttribute('aria-pressed',F[k]);$('#f-new').setAttribute('aria-pressed',F.isnew);
-  const mn=[F.heart,F.isnew,F.fire,!!F.th].filter(Boolean).length;$('#more-n').textContent=mn;$('#more-n').classList.toggle('hide',!mn);$('#f-more').setAttribute('aria-pressed',mn>0||!$('#morebox').classList.contains('hide'));
+  $('#f-bathf').setAttribute('aria-pressed',F.bathf);const mn=[F.heart,F.isnew,F.fire,F.bathf,!!F.th].filter(Boolean).length;$('#more-n').textContent=mn;$('#more-n').classList.toggle('hide',!mn);$('#f-more').setAttribute('aria-pressed',mn>0||!$('#morebox').classList.contains('hide'));
   $('#f-sleep-t').textContent=mode()=='tent'?'텐트 가능':'차박 가능';
   const cnt={};PLACES.filter(inSido).forEach(p=>(p.th||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
   const ths=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);if(F.th&&!ths.includes(F.th))ths.unshift(F.th);
@@ -762,6 +763,7 @@ $('#f-heart').addEventListener('click',()=>{F.heart=!F.heart;render()});
 $('#f-new').addEventListener('click',()=>{F.isnew=!F.isnew;render()});
 $('#f-sleep').addEventListener('click',()=>{F.sleep=!F.sleep;if(F.sleep&&!PLACES.some(p=>sleepRule(p)))toast('아직 차박 규칙이 적힌 곳이 없습니다. 시트의 규칙 칸을 채우면 걸러집니다.');render()});
 $('#f-fire').addEventListener('click',()=>{F.fire=!F.fire;render()});
+$('#f-bathf').addEventListener('click',()=>{F.bathf=!F.bathf;render()});
 $('#f-more').addEventListener('click',()=>{const o=$('#morebox').classList.toggle('hide');$('#f-more').setAttribute('aria-expanded',!o);chips();});
 $('#thc').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;F.th=F.th==b.dataset.th?'':b.dataset.th;render()});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();if(view!='map')show('map');render();});
@@ -773,24 +775,25 @@ const toolHidden=()=>Store.ui('toolsOff')||[];
 function toolUI(){const off=toolHidden();
   document.querySelectorAll('[data-tool]').forEach(b=>{const k=b.dataset.tool;b.classList.toggle('hide',off.includes(k));
     const on=k=='route'?!!ROUTE.res:!!F[k];b.setAttribute('aria-pressed',on);
-    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=BATHN;else if(k=='ev')n=EVN==null?'…':EVN;else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
+    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=inView(BATHP);else if(k=='ev')n=EVN==null?'…':EVN=='+'?'+':inView(EVP);else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
     const t=b.querySelector('.tn');t.textContent=n;t.classList.toggle('hide',n===''||n==null);});}
 function festIn(x,sd){const ad=x.a||'',re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;
   if(ad){if(sd=='전남·광주')return /전라남|전남|광주광역/.test(ad)&&!/경기/.test(ad);return re.test(ad);}
   return !!(b&&x.lat>=b[0]&&x.lng>=b[1]&&x.lat<=b[2]&&x.lng<=b[3]);}
 function festList(){const f=FEST[day];if(!f||f=='wait'||!f.list)return [];return (query||sido=='전국')?f.list:f.list.filter(x=>festIn(x,sido));}
-function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';const a=festList();if(!query&&sido!='전국'&&gu=='전체')return a.length;if(!LM)return a.length;const bd=LM.getBounds();return a.filter(x=>bd.contains([x.lat,x.lng])).length;}
-let BATHN=0,EVN=null;const EVC={};let evT=0;
+function inView(a){if(!LM)return a.length;const bd=LM.getBounds();return a.filter(x=>bd.contains([x.lat,x.lng])).length;}
+function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';return inView(festList());}
+let BATHP=[],EVP=[],EVN=null;const EVC={};let evT=0;
 function evKey(c){return (Math.round(c.lat*20)/20)+','+(Math.round(c.lng*20)/20);}
-function evLoad(){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
+function evLoad(click){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();if(click)toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
   const c=LM.getCenter(),k=evKey(c);if(EVC[k]){drawMap();return;}EVC[k]='wait';EVN=null;toolUI();
   fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)).then(r=>r.json()).then(j=>{EVC[k]=j&&j.ok?j:{err:1};if(!j.ok)toast('충전소 정보를 불러오지 못했습니다.',3000);}).catch(()=>{EVC[k]={err:1}}).then(()=>drawMap());}
-function drawEv(){if(!F.ev)return;const seen=new Set(),bd=LM.getBounds();let ok=0;
+function drawEv(){EVP=[];if(!F.ev)return;const seen=new Set();
   Object.values(EVC).forEach(j=>{if(!j||j=='wait'||!j.fast)return;j.fast.concat(j.slow).forEach(x=>{const id=x.nm+'|'+x.lat;if(seen.has(id))return;seen.add(id);
-    const g=x.fast.n?x.fast:x.slow,av=g.ok>0;if(x.fast.n&&bd.contains([x.lat,x.lng]))ok+=x.fast.ok;
+    const g=x.fast.n?x.fast:x.slow,av=g.ok>0;EVP.push({lat:x.lat,lng:x.lng});
     L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(av?'ok':'busy')+'" aria-hidden="true">⚡</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
      .bindPopup('<b>'+esc(x.nm)+'</b><br>'+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대 비어 있음':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
-  const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=k&&EVC[k]=='wait'?null:(LM.getZoom()<11?'+':ok);}
+  const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=k&&EVC[k]=='wait'?null:(LM.getZoom()<11?'+':EVP.length);}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
 const TW={};let TWWAIT=false;
 function twLoad(){const base=query?PLACES:PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
@@ -806,9 +809,9 @@ function toolClick(k){
   if(k=='route'){if(view!='map')show('map');openSheet('__route');return;}
   F[k]=!F[k];
   if(k=='fest'){if(F.fest&&!FEST[day])loadFest(day);}
-  if(k=='bath'&&F.bath)toast('♨️ 씻을 곳 10km 안 차박지만 보이고, 씻을 곳이 표시됩니다.',3000);
+  if(k=='bath'&&F.bath)toast('♨️ 보이는 차박지 10km 안 씻을 곳을 표시합니다.',2500);
   if(k=='tonight'&&F.tonight){toast('🌙 오늘 밤 차박 가능하고 비·바람·추위가 덜한 곳만 보입니다.',3500);twLoad();}
-  if(k=='ev'){if(F.ev)evLoad();else EVN=null;}
+  if(k=='ev'){if(F.ev)evLoad(true);else EVN=null;}
   render();}
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>toolClick(b.dataset.tool)));
 /* 목록 보이기·숨기기 (휴대폰) */
@@ -844,7 +847,7 @@ function drawMap(){
   const sel=openId&&openId!='__form'&&P(openId),sl=sel&&pLoc(sel);
   if(sl){const line=(l,c)=>{L.polyline([[sl.lat,sl.lng],[l.lat,l.lng]],{color:'#f08a24',weight:2,dashArray:'5 4',interactive:false}).addTo(LX);L.circleMarker([l.lat,l.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(LX);};
     nearT(sl,TOILET_KM).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
-  BATHN=0;if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHN++;const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
+  BATHP=[];if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHP.push(l);const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
   drawEv();
   if(F.fest)festList().forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
   if(openId=='__route'&&ROUTE.res)L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
