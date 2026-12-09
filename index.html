@@ -383,9 +383,14 @@ async function loadLoc(){
   locState='loading';locMsg='장소 위치를 불러오는 중…';render();
   try{const qs=allQueries();const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({qs})});
     const j=await r.json();if(!j.ok||(j.error&&!j.results.some(Boolean)))throw new Error(j.error||'조회 실패');
-    j.results.forEach((x,i)=>{if(x)LOC[qs[i]]=x});locState='ok';locMsg='';}
+    const SQ={};PLACES.forEach(p=>SQ[p.q]=p.sido);
+    j.results.forEach((x,i)=>{if(x&&(!x.src||sidoOk(SQ[qs[i]],x)))LOC[qs[i]]=x});locState='ok';locMsg='';}
   catch(e){locState='err';locMsg='장소 위치를 불러오지 못했습니다. 인터넷 연결을 확인하십시오.';}
   render();}
+/* 카카오가 못 찾아 브이월드로 찾은 곳은 같은 시도일 때만 씀 (엉뚱한 곳 방지) */
+const SIDO_RE={'서울':/서울/,'부산':/부산/,'대구':/대구/,'인천':/인천/,'대전':/대전/,'울산':/울산/,'세종':/세종/,'경기':/경기/,'강원':/강원/,'충북':/충청북|충북/,'충남':/충청남|충남/,'전북':/전라북|전북/,'전남·광주':/전라남|전남|광주/,'경북':/경상북|경북/,'경남':/경상남|경남/,'제주':/제주/};
+const SIDO_BOX={"서울":[37.39,126.75,37.74,127.22],"부산":[34.96,128.77,35.42,129.33],"대구":[35.59,128.32,36.35,128.9],"인천":[37.04,124.6,38.02,126.82],"대전":[36.18,127.22,36.52,127.55],"울산":[35.29,129.02,35.72,129.51],"세종":[36.37,127.1,36.78,127.44],"경기":[36.89,126.51,38.23,127.78],"강원":[37.04,127.44,38.63,129.39],"충북":[35.97,127.27,37.24,128.66],"충남":[35.96,126.08,37.1,127.62],"전북":[35.29,126.36,36.18,127.9],"전남·광주":[34.01,125.96,35.46,127.84],"경북":[35.54,127.86,37.58,130.96],"경남":[34.58,127.57,35.92,129.23],"제주":[33.07,126.11,34.06,127.02]};
+function sidoOk(sd,x){const re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;if(re.test((x.addr||'')+' '+(x.name||'')))return true;return !!(b&&x.lat>=b[0]&&x.lng>=b[1]&&x.lat<=b[2]&&x.lng<=b[3]);}
 const pLoc=p=>LOC[p.q]||null;
 const bLoc=b=>LOC[b[3]]||null;
 const tLoc=t=>t[4]==1?{lat:t[1],lng:t[2]}:(LOC[t[5]]||null);
@@ -416,9 +421,18 @@ function villageToilets(s,l){const c=loadToilets(s.sido);if(!c)return {state:'no
   const site=st.length?inSgg.filter(r=>st.some(w=>r[0].includes(w))&&SITE.test(r[0])):[];
   const town=(emd&&ri)?inSgg.filter(r=>r[2]==emd&&r[3]==ri&&!site.includes(r)):(emd&&/동$/.test(emd))?inSgg.filter(r=>r[2]==emd&&!site.includes(r)):[];
   const known=new Set(nearT(l,TOILET_KM).map(x=>x[0][0]));   // 좌표로 이미 나온 화장실은 빼기
-  const f=a=>a.filter(r=>!known.has(r[0])).slice(0,6);
-  return {state:'ok',site:f(site),town:f(town),where:ri||emd};}
-function vRow(r,tag,l){const ad=r[4]||r[5],k=(l&&r.length>8&&r[7])?km(l.lat,l.lng,r[7],r[8]):null;return '<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(r[0])+'</b> <span class="tag">'+tag+'</span></div><div class="d">'+(k!=null?fd(k):'')+'</div><div class="s">'+(r[6]?esc(r[6])+' 개방 · ':'')+esc(ad)+'</div><div class="s btns">'+navBtn(r[0],(r.length>8&&r[7])?{lat:r[7],lng:r[8]}:null,ad)+'</div></div>';}
+  const dk=r=>{const x=l&&rLoc(r);return x?km(l.lat,l.lng,x.lat,x.lng):99};
+  const f=a=>a.filter(r=>!known.has(r[0])).sort((x,y)=>dk(x)-dk(y)).slice(0,6);
+  const out={state:'ok',site:f(site),town:f(town),where:ri||emd};vFetch(out.site.concat(out.town));return out;}
+/* 위치 없는 화장실: 차박지를 열 때 그 화장실 주소만 브이월드로 실시간 조회 (이 화면을 보는 동안만 기억, 저장 안 함) */
+const VLOC={},VWAIT=new Set();
+const rLoc=r=>(r.length>8&&r[7])?{lat:r[7],lng:r[8]}:(VLOC[r[4]||r[5]]||null);
+function vFetch(rows){if(!PROXY_URL)return;const Q={};rows.forEach(r=>{if(r.length>8&&r[7])return;const a=r[4]||r[5];if(a&&!(a in VLOC)&&!VWAIT.has(a))Q[a]=a.includes(r[1])?a:r[1]+' '+a;});
+  const ad=Object.keys(Q).slice(0,30);if(!ad.length)return;ad.forEach(a=>VWAIT.add(a));
+  fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({vq:ad.map(a=>Q[a])})}).then(r=>r.json())
+    .then(j=>{ad.forEach((a,i)=>{VLOC[a]=(j.ok&&j.results&&j.results[i])||0;});}).catch(()=>{ad.forEach(a=>{VLOC[a]=0})})
+    .then(()=>{ad.forEach(a=>VWAIT.delete(a));if(openId&&openId!='__form'){try{renderSheet()}catch(e){}}});}
+function vRow(r,tag,l){const ad=r[4]||r[5],rl=rLoc(r),k=(l&&rl)?km(l.lat,l.lng,rl.lat,rl.lng):null;return '<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(r[0])+'</b> <span class="tag">'+tag+'</span></div><div class="d">'+(k!=null?fd(k):'')+'</div><div class="s">'+(r[6]?esc(r[6])+' 개방 · ':'')+esc(ad)+'</div><div class="s btns">'+navBtn(r[0],rLoc(r),ad)+'</div></div>';}
 
 /* 전국 씻을 곳: 행정안전부 목욕장업 인허가 자료(영업 중, 공공데이터라 좌표 저장 가능) */
 let NB=[];

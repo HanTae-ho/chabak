@@ -1,0 +1,6 @@
+apps-script/
+tools/
+*.bak
+*.bak2
+new.html
+places.csv
