@@ -831,7 +831,7 @@ const toolHidden=()=>Store.ui('toolsOff')||[];
 function toolUI(){const off=toolHidden();
   document.querySelectorAll('[data-tool]').forEach(b=>{const k=b.dataset.tool;b.classList.toggle('hide',off.includes(k));
     const on=k=='route'?!!ROUTE.res:!!F[k];b.setAttribute('aria-pressed',on);
-    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=inView(BATHP);else if(k=='ev'){const ek=LM&&LM.getZoom()>=11?evKey(LM.getCenter()):'';n=EVN==null?'…':EVN=='+'?'+':inView(EVP)+(EVW[ek]?'…':'');}else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
+    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=inView(BATHP);else if(k=='ev'){const ek=LM&&LM.getZoom()>=11?evKey(LM.getCenter()):'';n=EVN==null?'…':EVN=='+'?'+':inView(EVP)+(EVW[ek]?'…':EVF[ek]?'!':'');}else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
     const t=b.querySelector('.tn');t.textContent=n;t.classList.toggle('hide',n===''||n==null);});}
 function festIn(x,sd){const ad=x.a||'',re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;
   if(ad){if(sd=='전남·광주')return /전라남|전남|광주광역/.test(ad)&&!/경기/.test(ad);return re.test(ad);}
@@ -839,7 +839,7 @@ function festIn(x,sd){const ad=x.a||'',re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)retu
 function festList(){const f=FEST[day];if(!f||f=='wait'||!f.list)return [];return (query||sido=='전국')?f.list:f.list.filter(x=>festIn(x,sido));}
 function inView(a){if(!LM)return a.length;const bd=LM.getBounds();return a.filter(x=>bd.contains([x.lat,x.lng])).length;}
 function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';return inView(festList());}
-let BATHP=[],EVP=[],EVN=null;const EVC={},EVW={};
+let BATHP=[],EVP=[],EVN=null;const EVC={},EVW={},EVF={};   // EVF: 새로 받기 실패해 저장된 상태를 보여 주는 칸
 /* 한 번 본 충전소는 이 기기에 7일 저장 → 다음엔 바로 표시하고 상태만 뒤에서 새로 받음 (공공누리 1유형 자료) */
 const EV_KEY_LS='chabak.ev';
 try{const o=JSON.parse(localStorage.getItem(EV_KEY_LS)||'{}');Object.entries(o).forEach(([k,v])=>{if(v&&v.fast&&Date.now()-v.t<7*864e5)EVC[k]=v;});}catch(e){}
@@ -848,12 +848,13 @@ function evKey(c){return (Math.round(c.lat*50)/50)+','+(Math.round(c.lng*50)/50)
 function evLoad(click){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();if(click)toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
   const c=LM.getCenter(),k=evKey(c),old=EVC[k],age=old?Date.now()-old.t:1e9;   // 받아 둔 표시는 바로 보여 주고, 오래됐으면 뒤에서 새로 받음
   if(EVW[k]||age<(click?60000:300000)){drawMap();return;}EVW[k]=1;if(!old)EVN=null;drawMap();
-  fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+'&all=1').then(r=>r.json()).then(j=>{if(j&&j.ok){EVC[k]=Object.assign(j,{t:Date.now()});evSave();}else if(!old){EVC[k]={err:1,t:Date.now()};toast('충전소 정보를 불러오지 못했습니다.',3000);}}).catch(()=>{if(!old)EVC[k]={err:1,t:Date.now()}}).then(()=>{delete EVW[k];drawMap();});}
+  fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+'&all=1').then(r=>r.json()).then(j=>{if(j&&j.ok){EVC[k]=Object.assign(j,{t:Date.now()});delete EVF[k];evSave();}else throw 0;}).catch(()=>{if(!old){EVC[k]={err:1,t:Date.now()};toast('충전소 정보를 불러오지 못했습니다.',3000);}else{EVF[k]=1;toast('⚠ 새로 받지 못해 저장된 상태('+evWhen(old.t)+' 기준)를 보여 드립니다.',4000);}}).then(()=>{delete EVW[k];drawMap();});}
+function evWhen(t){const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function drawEv(){EVP=[];if(!F.ev)return;const seen=new Set();
   Object.values(EVC).sort((a,b)=>b.t-a.t).forEach(j=>{if(!j||!j.fast)return;j.fast.concat(j.slow).forEach(x=>{const id=x.nm+'|'+x.lat;if(seen.has(id))return;seen.add(id);
     const g=x.fast.n?x.fast:x.slow,av=g.ok>0;EVP.push({lat:x.lat,lng:x.lng});
     L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(x.fast.n?'fast':'slow')+(av?'':' busy')+'" aria-hidden="true">'+(x.fast.n?'⚡':'🔌')+'</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
-     .bindPopup('<b>'+(x.fast.n?'⚡ 급속':'🔌 완속')+' · '+esc(x.nm)+'</b><br>'+(av?'비어 있음':'모두 사용 중')+' · '+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
+     .bindPopup('<b>'+(x.fast.n?'⚡ 급속':'🔌 완속')+' · '+esc(x.nm)+'</b><br>'+(Date.now()-j.t>600000?'<small style="color:#f0b35a">⚠ '+evWhen(j.t)+' 기준 저장된 상태</small><br>':'')+(av?'비어 있음':'모두 사용 중')+' · '+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
   const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=LM.getZoom()<11?'+':(EVW[k]&&!EVC[k])?null:EVP.length;}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
 const TW={};let TWWAIT=false;
