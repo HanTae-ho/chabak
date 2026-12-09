@@ -129,17 +129,15 @@ details.fold summary{font-size:15px}
 <div class="chips" id="chips">
 <select class="sel on" id="sido" aria-label="시도"></select>
 <select class="sel" id="gu" aria-label="구역"></select>
+<button class="chip" id="f-sleep" aria-pressed="false"><i class="ti ti-car" aria-hidden="true"></i><span id="f-sleep-t">차박 가능</span></button>
 <button class="chip" id="f-bucket" aria-pressed="false"><i class="ti ti-heart" aria-hidden="true"></i>담은 곳</button>
 <button class="chip" id="f-toilet" aria-pressed="false"><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실 1km</button>
-<button class="chip" id="f-heart" aria-pressed="false">♥4 이상</button>
-<button class="chip" id="f-new" aria-pressed="false">안 가 본 곳</button>
-<button class="chip" id="f-sleep" aria-pressed="false"><i class="ti ti-car" aria-hidden="true"></i><span id="f-sleep-t">차박 가능</span></button>
-<button class="chip" id="f-fire" aria-pressed="false"><i class="ti ti-flame" aria-hidden="true"></i>불 가능</button>
-<button class="chip" id="f-bath" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳 10km</button>
-<button class="chip" id="f-fest" aria-pressed="false"><i class="ti ti-confetti" aria-hidden="true"></i>축제</button>
-<button class="chip" id="f-route"><i class="ti ti-route" aria-hidden="true"></i>경로</button>
-<span id="thc" style="display:contents"></span>
+<button class="chip" id="f-more" aria-pressed="false" aria-expanded="false" aria-controls="morebox"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>더보기<span class="mn hide" id="more-n"></span></button>
 </div>
+<div class="morebox hide" id="morebox"><div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" id="f-heart" aria-pressed="false">♥4 이상</button>
+<button class="chip" id="f-new" aria-pressed="false">안 가 본 곳</button>
+<button class="chip" id="f-fire" aria-pressed="false"><i class="ti ti-flame" aria-hidden="true"></i>불 가능</button>
+<span id="thc" style="display:contents"></span></div></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </div>
 
@@ -161,6 +159,20 @@ details.fold summary{font-size:15px}
 .mapmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;background:var(--card);padding:8px 12px;border-radius:10px;font-size:13px;color:var(--sub);box-shadow:0 1px 4px rgba(0,0,0,.2);text-align:center;max-width:80%}
 .locbtn{z-index:600;position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .locbtn .ti{font-size:22px}
+.tools{position:absolute;right:10px;top:10px;z-index:600;display:flex;flex-direction:column;gap:8px}
+.tool{position:relative;width:52px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:4px 2px}
+.tool .ti{font-size:20px}
+.tool[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+.tool .tn{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--ac);color:#18201e;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px;border:2px solid var(--card)}
+.listpill{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;min-height:44px;padding:0 18px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
+.btn.sm{min-height:36px;padding:0 10px;font-size:13px}
+.lhead #listhide{margin-left:auto}
+.morebox{max-width:1100px;margin:0 auto;padding:4px 0 2px}
+.mn{margin-left:4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#18201e;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 4px}
+.evm{font-size:13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);background:#8aa3a0}
+.evm.ok{background:#3ecf8e}.evm.busy{background:#f0b35a}
+@media (max-width:899px){.layout.listoff .listwrap{display:none}.layout.listoff .fig{height:var(--fullmap,70vh)}}
+@media (min-width:900px){.listpill,#listhide{display:none!important}}
 .nomap{height:120px;display:grid;place-items:center;color:var(--sub);font-size:14px;text-align:center;padding:0 20px}
 .listwrap{background:var(--card);border-radius:18px 18px 0 0;margin-top:-14px;position:relative;padding:8px 14px 16px;min-height:40vh}
 .grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
@@ -185,10 +197,11 @@ details.fold summary{font-size:15px}
 <div class="layout map-on" id="layout">
 <div class="mapbox" id="mapbox">
 <div class="fig" id="fig"><div id="lmap" role="region" aria-label="차박지 지도"></div><div class="mapmsg hide" id="mapmsg"></div></div>
+<div class="tools" id="tools" role="toolbar" aria-label="지도 도구"><button class="tool" data-tool="route" aria-pressed="false"><i class="ti ti-route" aria-hidden="true"></i><span>경로</span><b class="tn hide"></b></button><button class="tool" data-tool="fest" aria-pressed="false"><i class="ti ti-confetti" aria-hidden="true"></i><span>축제</span><b class="tn hide"></b></button><button class="tool" data-tool="bath" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i><span>씻을 곳</span><b class="tn hide"></b></button><button class="tool" data-tool="ev" aria-pressed="false"><i class="ti ti-charging-pile" aria-hidden="true"></i><span>충전소</span><b class="tn hide"></b></button><button class="tool" data-tool="tonight" aria-pressed="false"><i class="ti ti-moon-stars" aria-hidden="true"></i><span>오늘 밤</span><b class="tn hide"></b></button></div><button class="listpill hide" id="listpill"><i class="ti ti-list" aria-hidden="true"></i>목록 <b id="lp-n"></b></button>
 <button class="locbtn" id="nearme" aria-label="내 위치에서 가까운 차박지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
 </div>
 <section class="listwrap"><div class="grab" aria-hidden="true"></div>
-<div class="mapleg" aria-label="지도 표시 색"><span style="--c:#3ecf8e">차박 가능</span><span style="--c:#f0b35a">조건부</span><span style="--c:#ff6b6b">금지</span><span style="--c:#8aa3a0">미확인</span></div><div class="lhead"><b id="lcount"></b><select id="sort" aria-label="정렬"><option value="base">기본 순서</option><option value="heart">하트 많은 순</option><option value="near">가까운 순</option><option value="name">이름 순</option><option value="chk">최근 확인 순</option></select></div>
+<div class="mapleg" aria-label="지도 표시 색"><span style="--c:#3ecf8e">차박 가능</span><span style="--c:#f0b35a">조건부</span><span style="--c:#ff6b6b">금지</span><span style="--c:#8aa3a0">미확인</span></div><div class="lhead"><b id="lcount"></b><button class="btn ghost sm" id="listhide" aria-label="목록 숨기고 지도 크게"><i class="ti ti-arrows-maximize" aria-hidden="true"></i>지도 크게</button><select id="sort" aria-label="정렬"><option value="base">기본 순서</option><option value="heart">하트 많은 순</option><option value="near">가까운 순</option><option value="name">이름 순</option><option value="chk">최근 확인 순</option></select></div>
 <div id="plist"></div>
 <div class="btns" style="margin-top:14px"><button class="btn" id="suggest"><i class="ti ti-map-pin-plus" aria-hidden="true"></i>차박지 제안하기</button></div>
 </section>
@@ -234,7 +247,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <div class="sec" id="acct"></div>
 <div class="sec"><h3><i class="ti ti-medal" aria-hidden="true"></i> 내 지도 · 메달</h3><div id="mymap"></div></div>
 <div class="sec"><h3><i class="ti ti-database" aria-hidden="true"></i> 내 기록</h3><div class="stats" id="stats"></div><p class="meta" id="recnote"></p><details class="fold"><summary><span>백업 · 가져오기<small>로그인하지 않을 때 기기 옮기기</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns"><button class="btn p" id="bk-out"><i class="ti ti-copy" aria-hidden="true"></i>백업 코드 복사</button></div><p class="meta">다른 기기에서 복사한 코드를 붙여 넣으면 지금 기록에 합쳐집니다.</p><textarea id="bk-in" placeholder="CHABAK1:로 시작하는 코드"></textarea><div class="btns"><button class="btn" id="bk-imp">가져오기</button></div></details></div>
-<div class="sec"><h3><i class="ti ti-adjustments" aria-hidden="true"></i> 설정</h3><h4>차박 방식</h4><p class="meta">"차박 가능" 걸러 보기와 목록 표시가 이 방식에 맞춰집니다.</p><div class="btns" id="modepick"></div><h4>화면</h4><div class="btns" id="themepick"></div><h4>처음 보여 줄 지역</h4><div class="btns" id="sidopick"></div><h4>길안내 앱</h4><p class="meta">길안내, 지도에서 보기, 근처 찾기 버튼이 이 앱으로 열립니다.</p><div class="btns" id="navipick"></div></div>
+<div class="sec"><h3><i class="ti ti-adjustments" aria-hidden="true"></i> 설정</h3><h4>차박 방식</h4><p class="meta">"차박 가능" 걸러 보기와 목록 표시가 이 방식에 맞춰집니다.</p><div class="btns" id="modepick"></div><h4>화면</h4><div class="btns" id="themepick"></div><h4>처음 보여 줄 지역</h4><div class="btns" id="sidopick"></div><h4>지도에 보일 버튼</h4><div class="btns" id="toolpick"></div><h4>지도 화면 목록 (휴대폰)</h4><div class="btns" id="listpick"></div><h4>길안내 앱</h4><p class="meta">길안내, 지도에서 보기, 근처 찾기 버튼이 이 앱으로 열립니다.</p><div class="btns" id="navipick"></div></div>
 <div class="sec"><h3><i class="ti ti-device-mobile" aria-hidden="true"></i> 앱</h3><h4>홈 화면에 바로가기</h4><div id="inst"></div><h4>오프라인</h4><p class="meta">홈 화면 앱은 한 번 본 화면과 자료를 휴대폰에 저장해, 신호가 없어도 열립니다.</p><div class="btns"><button class="btn" data-offline><i class="ti ti-download" aria-hidden="true"></i>담은 곳 자료 미리 저장</button></div></div>
 <details class="foot"><summary>자료 출처·안내</summary>
 <p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 날씨: Open-Meteo.com (CC BY 4.0). 축제: 한국관광공사 관광정보. 경로: OSRM · OpenStreetMap. 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 화장실 위치는 도로명주소가 있으면 행정안전부 위치정보요약DB(2026-11, 건물 출입구 위치)를, 없으면 국토교통부 연속지적도(브이월드, 2026-11)의 같은 필지 중심을 썼으므로 실제 위치와 수십 m 다를 수 있습니다. 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
@@ -662,7 +675,7 @@ async function findRoute(){ROUTE.a=$('#rt-a').value;ROUTE.b=$('#rt-b').value;con
   const list=[];PLACES.forEach(p=>{const l=pLoc(p);if(!l)return;let best=1e9,bi=0;for(let i=0;i<pts.length;i+=1){const d=km_(l,pts[i]);if(d<best){best=d;bi=i;}}if(best<=5&&p.id!=ROUTE.a&&p.id!=ROUTE.b)list.push({p,off:best,at:cum[bi]*(road?km/cum[cum.length-1]:1)});});
   list.sort((x,y)=>x.at-y.at);ROUTE.res={road,km,list,pts};ROUTE.wait=false;renderSheet();drawRoute();}
 const km_=(a,b)=>km(a.lat,a.lng,b.lat,b.lng);
-function drawRoute(){try{if(!ROUTE.res||!LM)return;L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
+function drawRoute(){try{toolUI();if(!ROUTE.res||!LM)return;L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
   LM.fitBounds(L.latLngBounds(ROUTE.res.pts.map(q=>[q.lat,q.lng])),{padding:[30,30]});}catch(e){}}
 /* ===== 담은 곳 폴더 ===== */
 const folderOf=id=>(Store.ui('fold')||{})[id]||'';
@@ -706,7 +719,7 @@ function blogHtml(s){const b=BLOG[s.id];
   return '<div class="blog">'+(b.items||[]).map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d+' · '+x.b)+'</small></a>').join('')+'</div><p class="meta">다음 블로그 · 글쓴이 경험 기준</p>';}
 
 /* ===== 화면 상태 ===== */
-const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false};
+const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false};
 
 function filtered(){
   let a=query?PLACES.filter(p=>(p.n+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.th||[]).join(' ')).includes(query)):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
@@ -718,6 +731,7 @@ function filtered(){
   if(F.fire)a=a.filter(p=>/[○△]/.test(p.fire||''));
   if(F.bath)a=a.filter(p=>nearB(pLoc(p)).length>0);
   if(F.th)a=a.filter(p=>(p.th||[]).includes(F.th));
+  if(F.tonight)a=a.filter(p=>sleepRule(p)=='○'&&TW[p.id]&&TW[p.id].ok);
   const dist=p=>{const l=pLoc(p);return me&&l?km(me.lat,me.lng,l.lat,l.lng):1e9};
   if(sortBy=='heart')a=a.slice().sort((x,y)=>Store.heart(y.id)-Store.heart(x.id));
   if(sortBy=='near')a=a.slice().sort((x,y)=>dist(x)-dist(y));
@@ -733,7 +747,8 @@ function chips(){
   $('#gu').classList.toggle('hide',sido=='전국');
   $('#gu').innerHTML='<option value="전체">구역 전체</option>'+gus.map(g=>'<option'+(g==gu?' selected':'')+'>'+esc(g)+'</option>').join('');
   $('#gu').classList.toggle('on',gu!='전체');
-  for(const k of ['bucket','toilet','heart','sleep','fire','bath']) $('#f-'+k).setAttribute('aria-pressed',F[k]);$('#f-new').setAttribute('aria-pressed',F.isnew);
+  for(const k of ['bucket','toilet','heart','sleep','fire']) $('#f-'+k).setAttribute('aria-pressed',F[k]);$('#f-new').setAttribute('aria-pressed',F.isnew);
+  const mn=[F.heart,F.isnew,F.fire,!!F.th].filter(Boolean).length;$('#more-n').textContent=mn;$('#more-n').classList.toggle('hide',!mn);$('#f-more').setAttribute('aria-pressed',mn>0||!$('#morebox').classList.contains('hide'));
   $('#f-sleep-t').textContent=mode()=='tent'?'텐트 가능':'차박 가능';
   const cnt={};PLACES.filter(inSido).forEach(p=>(p.th||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
   const ths=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);if(F.th&&!ths.includes(F.th))ths.unshift(F.th);
@@ -747,18 +762,65 @@ $('#f-heart').addEventListener('click',()=>{F.heart=!F.heart;render()});
 $('#f-new').addEventListener('click',()=>{F.isnew=!F.isnew;render()});
 $('#f-sleep').addEventListener('click',()=>{F.sleep=!F.sleep;if(F.sleep&&!PLACES.some(p=>sleepRule(p)))toast('아직 차박 규칙이 적힌 곳이 없습니다. 시트의 규칙 칸을 채우면 걸러집니다.');render()});
 $('#f-fire').addEventListener('click',()=>{F.fire=!F.fire;render()});
-$('#f-bath').addEventListener('click',()=>{F.bath=!F.bath;render();if(F.bath)toast('♨️ 씻을 곳 10km 안 차박지만 보이고, 지도에 씻을 곳이 표시됩니다.',3500);});
-$('#f-fest').addEventListener('click',()=>{F.fest=!F.fest;$('#f-fest').setAttribute('aria-pressed',F.fest);if(F.fest&&!FEST[day])loadFest(day);else drawMap();});
-$('#f-route').addEventListener('click',()=>{if(view!='map')show('map');openSheet('__route');});
+$('#f-more').addEventListener('click',()=>{const o=$('#morebox').classList.toggle('hide');$('#f-more').setAttribute('aria-expanded',!o);chips();});
 $('#thc').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;F.th=F.th==b.dataset.th?'':b.dataset.th;render()});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();if(view!='map')show('map');render();});
 $('#sort').addEventListener('change',e=>{sortBy=e.target.value;if(sortBy=='near'&&!me)locate(false);render();});
+
+/* ===== 지도 도구 (경로·축제·씻을 곳·충전소·오늘 밤) ===== */
+const TOOLS=['route','fest','bath','ev','tonight'];
+const toolHidden=()=>Store.ui('toolsOff')||[];
+function toolUI(){const off=toolHidden();
+  document.querySelectorAll('[data-tool]').forEach(b=>{const k=b.dataset.tool;b.classList.toggle('hide',off.includes(k));
+    const on=k=='route'?!!ROUTE.res:!!F[k];b.setAttribute('aria-pressed',on);
+    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=BATHN;else if(k=='ev')n=EVN==null?'…':EVN;else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
+    const t=b.querySelector('.tn');t.textContent=n;t.classList.toggle('hide',n===''||n==null);});}
+function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';if(!f.list||!LM)return 0;const bd=LM.getBounds();return f.list.filter(x=>bd.contains([x.lat,x.lng])).length;}
+let BATHN=0,EVN=null;const EVC={};let evT=0;
+function evKey(c){return (Math.round(c.lat*20)/20)+','+(Math.round(c.lng*20)/20);}
+function evLoad(){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
+  const c=LM.getCenter(),k=evKey(c);if(EVC[k]){drawMap();return;}EVC[k]='wait';EVN=null;toolUI();
+  fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)).then(r=>r.json()).then(j=>{EVC[k]=j&&j.ok?j:{err:1};if(!j.ok)toast('충전소 정보를 불러오지 못했습니다.',3000);}).catch(()=>{EVC[k]={err:1}}).then(()=>drawMap());}
+function drawEv(){if(!F.ev)return;const seen=new Set(),bd=LM.getBounds();let ok=0;
+  Object.values(EVC).forEach(j=>{if(!j||j=='wait'||!j.fast)return;j.fast.concat(j.slow).forEach(x=>{const id=x.nm+'|'+x.lat;if(seen.has(id))return;seen.add(id);
+    const g=x.fast.n?x.fast:x.slow,av=g.ok>0;if(x.fast.n&&bd.contains([x.lat,x.lng]))ok+=x.fast.ok;
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(av?'ok':'busy')+'" aria-hidden="true">⚡</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
+     .bindPopup('<b>'+esc(x.nm)+'</b><br>'+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대 비어 있음':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
+  const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=k&&EVC[k]=='wait'?null:(LM.getZoom()<11?'+':ok);}
+/* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
+const TW={};let TWWAIT=false;
+function twLoad(){const base=query?PLACES:PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
+  const need=base.filter(p=>sleepRule(p)=='○'&&pLoc(p)&&!(p.id in TW)).slice(0,150);if(!need.length){TWWAIT=false;return;}
+  TWWAIT=true;need.forEach(p=>TW[p.id]=null);const ls=need.map(pLoc),t=today(),nx=new Date(t+'T00:00:00');nx.setDate(nx.getDate()+1);
+  const t2=nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0');
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+ls.map(l=>l.lat.toFixed(3)).join(',')+'&longitude='+ls.map(l=>l.lng.toFixed(3)).join(',')+'&hourly=temperature_2m,wind_speed_10m,precipitation_probability&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2')
+   .then(r=>r.json()).then(j=>{const arr=Array.isArray(j)?j:[j];arr.forEach((o,i)=>{const H=o.hourly;if(!H)return;const ix=H.time.map((x,k)=>[x,k]).filter(([x])=>x>=t+'T18:00'&&x<=t2+'T08:00').map(x=>x[1]);if(!ix.length)return;
+     const mn=Math.min(...ix.map(k=>H.temperature_2m[k])),wd=Math.max(...ix.map(k=>H.wind_speed_10m[k])),rn=Math.max(...ix.map(k=>H.precipitation_probability[k]||0));
+     TW[need[i].id]={ok:rn<40&&wd<8&&mn>-5,mn,wd,rn};});})
+   .catch(()=>{toast('날씨를 불러오지 못했습니다.',3000);}).then(()=>{TWWAIT=false;render();});}
+function toolClick(k){
+  if(k=='route'){if(view!='map')show('map');openSheet('__route');return;}
+  F[k]=!F[k];
+  if(k=='fest'){if(F.fest&&!FEST[day])loadFest(day);}
+  if(k=='bath'&&F.bath)toast('♨️ 씻을 곳 10km 안 차박지만 보이고, 씻을 곳이 표시됩니다.',3000);
+  if(k=='tonight'&&F.tonight){toast('🌙 오늘 밤 차박 가능하고 비·바람·추위가 덜한 곳만 보입니다.',3500);twLoad();}
+  if(k=='ev'){if(F.ev)evLoad();else EVN=null;}
+  render();}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>toolClick(b.dataset.tool)));
+/* 목록 보이기·숨기기 (휴대폰) */
+let LISTON=Store.ui('list')!='hide';
+function fitFullMap(){const top=$('.top').getBoundingClientRect().bottom,tb=$('.tabbar').getBoundingClientRect().height;document.documentElement.style.setProperty('--fullmap',Math.max(240,innerHeight-top-tb)+'px');}
+function listUI(){$('#layout').classList.toggle('listoff',!LISTON);$('#listpill').classList.toggle('hide',LISTON);if(!LISTON)fitFullMap();}
+$('#listpill').addEventListener('click',()=>{LISTON=true;listUI();setTimeout(()=>$('.listwrap').scrollIntoView({behavior:'smooth'}),60);});
+$('#listhide').addEventListener('click',()=>{LISTON=false;listUI();window.scrollTo({top:0});});
+addEventListener('resize',()=>{if(!LISTON)fitFullMap();});
 
 /* ===== 지도 (오픈스트리트맵) ===== */
 let LM=null,LC=null,LX=null,fitKey='';
 function mapInit(){if(LM)return true;if(!window.L||!L.markerClusterGroup)return false;
   LM=L.map('lmap',{zoomControl:true,attributionControl:false,minZoom:6,maxZoom:18}).setView([33.38,126.55],10);
-  L.control.attribution({position:'topright',prefix:false}).addTo(LM);
+  L.control.attribution({position:'bottomleft',prefix:false}).addTo(LM);
+  let mvT=0;LM.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{if(F.ev)evLoad();else toolUI();},600);});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'<a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap 기여자">&copy; OSM</a>'}).addTo(LM);
   LC=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:13,iconCreateFunction:c=>L.divIcon({html:'<div class="mc">'+c.getChildCount()+'</div>',className:'',iconSize:[38,38]})}).addTo(LM);
   LX=L.layerGroup().addTo(LM);
@@ -778,11 +840,14 @@ function drawMap(){
   const sel=openId&&openId!='__form'&&P(openId),sl=sel&&pLoc(sel);
   if(sl){const line=(l,c)=>{L.polyline([[sl.lat,sl.lng],[l.lat,l.lng]],{color:'#f08a24',weight:2,dashArray:'5 4',interactive:false}).addTo(LX);L.circleMarker([l.lat,l.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(LX);};
     nearT(sl,TOILET_KM).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
-  if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
+  BATHN=0;if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHN++;const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
+  drawEv();
   if(F.fest&&FEST[day]&&FEST[day].list)FEST[day].list.forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
   if(openId=='__route'&&ROUTE.res)L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
   if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
   mapMsg(vis.length?'':(locState=='loading'?'위치를 불러오는 중…':locState=='ok'?'조건에 맞는 차박지가 없습니다.':'위치 조회가 연결되면 차박지가 표시됩니다.'));
+  if(F.tonight&&TWWAIT&&!vis.length)mapMsg('오늘 밤 날씨를 확인하는 중…');
+  toolUI();
   const key=(query||sido)+'|'+gu+'|'+vis.length;
   if(sl){if(!LM.getBounds().pad(-0.15).contains([sl.lat,sl.lng])||LM.getZoom()<12)LM.setView([sl.lat,sl.lng],Math.max(LM.getZoom(),12));}
   else if(key!==fitKey&&vis.length){fitKey=key;LM.fitBounds(L.latLngBounds(vis.map(p=>{const l=pLoc(p);return [l.lat,l.lng]})),{padding:[30,30],maxZoom:13});}
@@ -792,6 +857,7 @@ function drawMap(){
 /* ===== 목록 ===== */
 const heartTxt=id=>{const v=Store.heart(id);return v?'♥'.repeat(v):''};
 function plist(){const a=filtered();if(sido!='전국'||query||F.toilet)[...new Set(a.map(p=>p.sido))].forEach(loadToilets);
+  $('#lp-n').textContent=a.length+'곳';
   $('#lcount').textContent=(query?'"'+query+'" 검색 ':(sido+(gu=='전체'?'':' · '+gu)+' '))+a.length+'곳';
   $('#plist').innerHTML=a.length?a.map(p=>{const l=pLoc(p);const t=nearT(l,TOILET_KM)[0],b=nearB(l)[0];
     const bits=[esc(p.gu+' · '+p.t)];if(t)bits.push('<span><i class="ti ti-toilet-paper" aria-label="화장실"></i> '+fd(t[2])+'</span>');if(b)bits.push('<span><i class="ti ti-bath" aria-label="씻을 곳"></i> '+fd(b[2])+'</span>');
@@ -883,6 +949,8 @@ function settings(){
   $('#navipick').innerHTML=Object.entries(NAVI).map(([k,v])=>'<button class="chip" data-setnavi="'+k+'" aria-pressed="'+(naviApp()==k)+'">'+v+'</button>').join('');
   $('#sidopick').innerHTML=['전국'].concat(SIDO_ORDER).map(s=>'<button class="chip" data-homesido="'+esc(s)+'" aria-pressed="'+((Store.ui('home')||'제주')==s)+'">'+esc(s)+'</button>').join('');
   acctBox();
+  const TN={route:'🧭 경로',fest:'🎉 축제',bath:'♨️ 씻을 곳',ev:'⚡ 충전소',tonight:'🌙 오늘 밤'};$('#toolpick').innerHTML=TOOLS.map(k=>'<button class="chip" data-tooltog="'+k+'" aria-pressed="'+!toolHidden().includes(k)+'">'+TN[k]+'</button>').join('');
+  $('#listpick').innerHTML=[['show','처음부터 보이기'],['hide','숨기기 (지도 크게)']].map(([k,v])=>'<button class="chip" data-listdef="'+k+'" aria-pressed="'+((Store.ui('list')||'show')==k)+'">'+v+'</button>').join('');
   $('#modepick').innerHTML=[['car','차 안에서만 (스텔스)'],['tent','텐트도 침 (도킹·루프탑)']].map(([k,v])=>'<button class="chip" data-setmode="'+k+'" aria-pressed="'+(mode()==k)+'">'+v+'</button>').join('');
   $('#themepick').innerHTML=[['dark','밤바다 (어둡게)'],['light','밝게'],['auto','휴대폰 설정 따름']].map(([k,v])=>'<button class="chip" data-settheme="'+k+'" aria-pressed="'+((Store.ui('theme')||'dark')==k)+'">'+v+'</button>').join('');
   const c=Store.counts();$('#stats').innerHTML='<div><span>담은 곳</span><b>'+c.bucket+'</b></div><div><span>가 본 곳</span><b>'+c.visited+'</b></div><div><span>하트 매긴 곳</span><b>'+c.rated+'</b></div>';
@@ -961,6 +1029,8 @@ document.addEventListener('click',async e=>{
   const av=e.target.closest('[data-addvisit]');if(av){Store.addVisit(av.dataset.addvisit,day);renderSheet();plist();return;}
   const dv=e.target.closest('[data-delvisit]');if(dv){Store.delVisit(dv.dataset.id,dv.dataset.delvisit);renderSheet();plist();return;}
   const dt=e.target.closest('[data-deltrip]');if(dt){Store.delTrip(dt.dataset.deltrip);trip();return;}
+  const tt=e.target.closest('[data-tooltog]');if(tt){const k=tt.dataset.tooltog,off=toolHidden().filter(x=>x!=k);if(!toolHidden().includes(k)){off.push(k);if(k!='route'){F[k]=false;}}Store.ui('toolsOff',off);settings();toolUI();return;}
+  const ld=e.target.closest('[data-listdef]');if(ld){Store.ui('list',ld.dataset.listdef);LISTON=ld.dataset.listdef!='hide';listUI();settings();toast(LISTON?'지도 아래에 목록을 보여 드립니다.':'지도를 크게 보여 드립니다. 목록은 아래 「목록」 버튼으로 엽니다.');return;}
   const hs=e.target.closest('[data-homesido]');if(hs){Store.ui('home',hs.dataset.homesido);sido=hs.dataset.homesido;gu='전체';toast(hs.dataset.homesido+' 지역부터 보여 드리겠습니다.');settings();return;}
   if(e.target.closest('[data-login]')){startLogin();return;}
   if(e.target.closest('[data-logout]')){logout();return;}
@@ -1003,12 +1073,12 @@ function show(v){view=v;['map','bucket','trip','set'].forEach(k=>$('#v-'+k).clas
   document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.setAttribute('aria-selected',b.dataset.view==v));
   $('#chips').classList.toggle('hide',v!='map');if(v!='map')closeSheet();render();window.scrollTo({top:0});}
 document.querySelectorAll('.tabbar [data-view]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.view=='set')setTab='gen';show(b.dataset.view);}));
-function render(){$('#status').textContent=view=='map'?locMsg:'';
+function render(){$('#status').textContent=view=='map'?locMsg:'';if(F.tonight)twLoad();
   if(view=='map'){chips();drawMap();plist();}
   if(view=='bucket')bucket();if(view=='trip')trip();if(view=='set'){settings();stab(setTab);}}
 
 if(location.hash=='#admin'){history.replaceState(null,'',location.pathname+location.search);openAdmin();if(!admKey())toast('관리자 비밀번호를 넣어 주십시오.');}
-render();finishLogin().then(()=>{if(AUTH)pullSync();});loadList().then(loadLoc);loadPending();loadBaths();
+listUI();render();finishLogin().then(()=>{if(AUTH)pullSync();});loadList().then(loadLoc);loadPending();loadBaths();
 }
 </script>
 </body>
