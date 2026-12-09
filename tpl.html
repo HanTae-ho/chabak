@@ -717,7 +717,7 @@ let BATHP=[],EVP=[],EVN=null;const EVC={};let evT=0;
 function evKey(c){return (Math.round(c.lat*20)/20)+','+(Math.round(c.lng*20)/20);}
 function evLoad(click){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();if(click)toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
   const c=LM.getCenter(),k=evKey(c);if(EVC[k]){drawMap();return;}EVC[k]='wait';EVN=null;toolUI();
-  fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)).then(r=>r.json()).then(j=>{EVC[k]=j&&j.ok?j:{err:1};if(!j.ok)toast('충전소 정보를 불러오지 못했습니다.',3000);}).catch(()=>{EVC[k]={err:1}}).then(()=>drawMap());}
+  fetch(PROXY_URL+'?ev='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+'&all=1').then(r=>r.json()).then(j=>{EVC[k]=j&&j.ok?j:{err:1};if(!j.ok)toast('충전소 정보를 불러오지 못했습니다.',3000);}).catch(()=>{EVC[k]={err:1}}).then(()=>drawMap());}
 function drawEv(){EVP=[];if(!F.ev)return;const seen=new Set();
   Object.values(EVC).forEach(j=>{if(!j||j=='wait'||!j.fast)return;j.fast.concat(j.slow).forEach(x=>{const id=x.nm+'|'+x.lat;if(seen.has(id))return;seen.add(id);
     const g=x.fast.n?x.fast:x.slow,av=g.ok>0;EVP.push({lat:x.lat,lng:x.lng});
