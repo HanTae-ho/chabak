@@ -703,7 +703,11 @@ function toolUI(){const off=toolHidden();
     const on=k=='route'?!!ROUTE.res:!!F[k];b.setAttribute('aria-pressed',on);
     let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=BATHN;else if(k=='ev')n=EVN==null?'…':EVN;else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
     const t=b.querySelector('.tn');t.textContent=n;t.classList.toggle('hide',n===''||n==null);});}
-function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';if(!f.list||!LM)return 0;const bd=LM.getBounds();return f.list.filter(x=>bd.contains([x.lat,x.lng])).length;}
+function festIn(x,sd){const ad=x.a||'',re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;
+  if(ad){if(sd=='전남·광주')return /전라남|전남|광주광역/.test(ad)&&!/경기/.test(ad);return re.test(ad);}
+  return !!(b&&x.lat>=b[0]&&x.lng>=b[1]&&x.lat<=b[2]&&x.lng<=b[3]);}
+function festList(){const f=FEST[day];if(!f||f=='wait'||!f.list)return [];return (query||sido=='전국')?f.list:f.list.filter(x=>festIn(x,sido));}
+function festInView(){const f=FEST[day];if(!f||f=='wait')return '…';const a=festList();if(!query&&sido!='전국'&&gu=='전체')return a.length;if(!LM)return a.length;const bd=LM.getBounds();return a.filter(x=>bd.contains([x.lat,x.lng])).length;}
 let BATHN=0,EVN=null;const EVC={};let evT=0;
 function evKey(c){return (Math.round(c.lat*20)/20)+','+(Math.round(c.lng*20)/20);}
 function evLoad(){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI();toast('충전소는 지도를 조금 더 확대하면 보입니다.',2500);return;}
@@ -770,7 +774,7 @@ function drawMap(){
     nearT(sl,TOILET_KM).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
   BATHN=0;if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHN++;const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
   drawEv();
-  if(F.fest&&FEST[day]&&FEST[day].list)FEST[day].list.forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
+  if(F.fest)festList().forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
   if(openId=='__route'&&ROUTE.res)L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
   if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
   mapMsg(vis.length?'':(locState=='loading'?'위치를 불러오는 중…':locState=='ok'?'조건에 맞는 차박지가 없습니다.':'위치 조회가 연결되면 차박지가 표시됩니다.'));
