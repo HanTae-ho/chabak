@@ -160,6 +160,8 @@ details.fold summary{font-size:15px}
 .mapmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;background:var(--card);padding:8px 12px;border-radius:10px;font-size:13px;color:var(--sub);box-shadow:0 1px 4px rgba(0,0,0,.2);text-align:center;max-width:80%}
 .locbtn{z-index:600;position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .locbtn .ti{font-size:22px}
+.cf{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.cf .btns{margin-top:6px;align-items:center}.cfs b{font-weight:800;margin-left:6px}.cfs .o{color:#3ecf8e}.cfs .x{color:#ff6b6b}.cfs small{color:var(--sub);margin-left:6px}
+.pickui{position:absolute;inset:0;z-index:650;pointer-events:none}.pickx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;color:#ff5a5a;text-shadow:0 0 3px #000}.pickbar{pointer-events:auto;position:absolute;left:8px;right:8px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 2px 12px rgba(0,0,0,.35);font-size:14px;font-weight:700}
 .tools{position:absolute;right:10px;top:10px;z-index:600;display:flex;flex-direction:column;gap:8px}
 .tool{position:relative;width:52px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:4px 2px}
 .tool .ti{font-size:20px}
@@ -200,6 +202,7 @@ details.fold summary{font-size:15px}
 <div class="layout map-on" id="layout">
 <div class="mapbox" id="mapbox">
 <div class="fig" id="fig"><div id="lmap" role="region" aria-label="차박지 지도"></div><div class="mapmsg hide" id="mapmsg"></div></div>
+<div class="pickui hide" id="pickui"><div class="pickx" aria-hidden="true"><i class="ti ti-crosshair"></i></div><div class="pickbar"><span>지도를 움직여 가운데 + 를 차박지에 맞추십시오</span><div class="btns"><button class="btn p" id="pick-ok">이 자리로 저장</button><button class="btn" id="pick-no">취소</button></div></div></div>
 <div class="tools" id="tools" role="toolbar" aria-label="지도 도구"><button class="tool" data-tool="route" aria-pressed="false"><i class="ti ti-route" aria-hidden="true"></i><span>경로</span><b class="tn hide"></b></button><button class="tool" data-tool="fest" aria-pressed="false"><i class="ti ti-confetti" aria-hidden="true"></i><span>축제</span><b class="tn hide"></b></button><button class="tool" data-tool="bath" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i><span>씻을 곳</span><b class="tn hide"></b></button><button class="tool" data-tool="ev" aria-pressed="false"><i class="ti ti-charging-pile" aria-hidden="true"></i><span>충전소</span><b class="tn hide"></b></button><button class="tool" data-tool="tonight" aria-pressed="false"><i class="ti ti-moon-stars" aria-hidden="true"></i><span>오늘 밤</span><b class="tn hide"></b></button></div><button class="listpill hide" id="listpill"><i class="ti ti-list" aria-hidden="true"></i>목록 <b id="lp-n"></b></button>
 <button class="locbtn" id="nearme" aria-label="내 위치에서 가까운 차박지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
 </div>
@@ -257,6 +260,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <p>거리는 직선거리입니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 몇 분 다를 수 있습니다. 해변·공영주차장에서는 취사·텐트 설치를 삼가고 쓰레기는 되가져가 주십시오.</p>
 <p>길안내는 위에서 고른 앱으로 열리며, 휴대폰에 그 앱이 있어야 합니다. 내 위치는 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않습니다.</p>
 </details>
+<p class="meta" style="margin:12px 0 0"><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></p>
 <div class="btns" style="margin:18px 0 6px"><button class="btn ghost" id="adm-link"><i class="ti ti-shield-lock" aria-hidden="true"></i>관리자<span class="sn hide" id="stab-n"></span></button></div>
 </div>
 <div id="sp-adm" class="hide"><div class="btns" style="margin:6px 0"><button class="btn ghost" id="adm-back"><i class="ti ti-arrow-left" aria-hidden="true"></i>내 정보</button></div><h3 style="margin:4px 0">관리자</h3><div id="admbox"></div><div id="adm"></div><div id="admoff"></div></div>
@@ -335,7 +339,10 @@ details.fold summary small{font-weight:400;color:var(--sub);font-size:13px;margi
 {
 /* ===== 설정 ===== */
 const KAKAO_JS_KEY='a5863b957878db3cef112e6c0e59d600'; // 카카오 JavaScript 키(등록 도메인에서만 작동)
-const PROXY_URL='https://script.google.com/macros/s/AKfycbz_wO3pGuAP07EnU-hx068yDHvEIOyutnxbmDhp_IQcOhlp6MkV86taZGPN56matakG/exec';   // Apps Script 웹 앱 주소(https://script.google.com/macros/s/.../exec)
+const GAS_URL='https://script.google.com/macros/s/AKfycbz_wO3pGuAP07EnU-hx068yDHvEIOyutnxbmDhp_IQcOhlp6MkV86taZGPN56matakG/exec';   // Apps Script 웹 앱 주소
+const WORKER_URL='https://chabak.lifeas.workers.dev';   // Cloudflare Workers 중계 주소 (정해지면 넣음, 비우면 Apps Script로 바로)
+const PROXY_URL=WORKER_URL||GAS_URL;
+if(WORKER_URL){const _f=window.fetch.bind(window);window.fetch=(u,o)=>_f(u,o).catch(e=>{if(typeof u=='string'&&u.startsWith(WORKER_URL))return _f(GAS_URL+u.slice(WORKER_URL.length),o);throw e;});}   // 중계가 안 되면 Apps Script로 바로
 const APP_URL='https://hantae-ho.github.io/chabak/';
 
 /* ===== 공용 장소 정보 (모두에게 같음, 개인 기록 없음) ===== */
@@ -399,11 +406,11 @@ async function loadList(){if(!PROXY_URL)return;
   catch(e){}
   render();}
 const LOC={},LOCW=new Set();let locState='idle',locMsg='';
-const allQueries=()=>[...new Set([...PLACES.map(p=>p.q),...B.map(b=>b[3]),...T.filter(t=>t[4]==2).map(t=>t[5])])];
+const allQueries=()=>[...new Set([...PLACES.filter(p=>!p.lat).map(p=>p.q),...B.map(b=>b[3]),...T.filter(t=>t[4]==2).map(t=>t[5])])];
 async function loadLoc(){   // 지금 고른 지역 먼저, 100개씩 나눠 동시에 조회 (도착하는 대로 지도에 표시)
   if(!PROXY_URL){locState='off';locMsg='위치 조회가 아직 연결되지 않아 지도와 거리 계산이 꺼져 있습니다.';render();return;}
   const SQ={};PLACES.forEach(p=>SQ[p.q]=p.sido);
-  const mine=PLACES.filter(p=>inSido(p)).map(p=>p.q);
+  const mine=PLACES.filter(p=>inSido(p)&&!p.lat).map(p=>p.q);
   const qs=[...new Set([...mine,...allQueries()])].filter(q=>!(q in LOC)&&!LOCW.has(q));if(!qs.length){if(locState!='ok'){locState='ok';locMsg='';render();}return;}
   if(locState!='ok'){locState='loading';locMsg='장소 위치를 불러오는 중…';render();}
   qs.forEach(q=>LOCW.add(q));
@@ -421,7 +428,7 @@ async function loadLoc(){   // 지금 고른 지역 먼저, 100개씩 나눠 동
 const SIDO_RE={'서울':/서울/,'부산':/부산/,'대구':/대구/,'인천':/인천/,'대전':/대전/,'울산':/울산/,'세종':/세종/,'경기':/경기/,'강원':/강원/,'충북':/충청북|충북/,'충남':/충청남|충남/,'전북':/전라북|전북/,'전남·광주':/전라남|전남|광주/,'경북':/경상북|경북/,'경남':/경상남|경남/,'제주':/제주/};
 const SIDO_BOX={"서울":[37.39,126.75,37.74,127.22],"부산":[34.96,128.77,35.42,129.33],"대구":[35.59,128.32,36.35,128.9],"인천":[37.04,124.6,38.02,126.82],"대전":[36.18,127.22,36.52,127.55],"울산":[35.29,129.02,35.72,129.51],"세종":[36.37,127.1,36.78,127.44],"경기":[36.89,126.51,38.23,127.78],"강원":[37.04,127.44,38.63,129.39],"충북":[35.97,127.27,37.24,128.66],"충남":[35.96,126.08,37.1,127.62],"전북":[35.29,126.36,36.18,127.9],"전남·광주":[34.01,125.96,35.46,127.84],"경북":[35.54,127.86,37.58,130.96],"경남":[34.58,127.57,35.92,129.23],"제주":[33.07,126.11,34.06,127.02]};
 function sidoOk(sd,x){const re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;if(re.test((x.addr||'')+' '+(x.name||'')))return true;return !!(b&&x.lat>=b[0]&&x.lng>=b[1]&&x.lat<=b[2]&&x.lng<=b[3]);}
-const pLoc=p=>LOC[p.q]||null;
+const pLoc=p=>(p.lat&&p.lng)?{lat:p.lat,lng:p.lng,mine:1}:(LOC[p.q]||null);   // 직접 정한 좌표가 있으면 그것을 씀
 const bLoc=b=>LOC[b[3]]||null;
 const tLoc=t=>t[4]==1?{lat:t[1],lng:t[2]}:(LOC[t[5]]||null);
 const TOILET_KM=1,BATH_KM=10;   // 화장실은 걸어서, 씻을 곳은 차로 갈 만한 거리
@@ -540,7 +547,7 @@ window.__syncSoon=()=>{if(!AUTH||!PROXY_URL)return;clearTimeout(syncT);syncT=set
 async function api(body){const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();}
 async function pushSync(){if(!AUTH||syncing)return;syncing=true;try{const j=await api({sync:{tok:AUTH.tok,data:Store.raw()}});if(!j.ok&&j.relogin)logout(true);else if(j.ok){AUTH.at=Date.now();try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}acctBox();}}catch(e){}syncing=false;}
 async function pullSync(){if(!AUTH)return;try{const j=await api({sync:{tok:AUTH.tok}});if(j.ok){if(j.data)Store.mergeIn(j.data);else pushSync();render();}else if(j.relogin)logout(true);}catch(e){}}
-const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호(알아볼 수 없게 바꿔 저장), 닉네임<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 제3자 제공 없음. 위치는 저장하지 않습니다</div>';
+const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호(알아볼 수 없게 바꿔 저장), 닉네임<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버. 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
 function acctBox(){const b=$('#acct');if(!b)return;
   if(AUTH)b.innerHTML='<h3><i class="ti ti-user-circle" aria-hidden="true"></i> 내 계정</h3><div class="acct"><span>'+ICO('user-circle')+' <b>'+esc(AUTH.name)+'</b>님 · 카카오</span><span class="meta">'+(AUTH.at?'기록 저장 '+new Date(AUTH.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기록 맞추는 중…')+'</span></div><p class="meta">하트·담기·방문·메모·일정이 로그인한 모든 기기에 같이 보입니다.</p><div class="btns"><button class="btn" data-logout>로그아웃</button><button class="btn" data-withdraw>탈퇴</button><button class="btn" data-privacy>개인정보 처리 안내</button></div>';
   else b.innerHTML='<h3><i class="ti ti-login" aria-hidden="true"></i> 로그인</h3><p class="meta">로그인하면 기록이 폰·아이패드 어디서나 같게 보입니다. 로그인하지 않아도 모든 기능을 쓸 수 있습니다.</p>'+(CONSENT?PRIVACY+'<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>':'')+'<div class="btns"><button class="btn kakao" data-login>'+ICO('message-circle')+'카카오로 시작하기</button></div>';}
@@ -651,7 +658,8 @@ async function sendReport(s){if(!REPK){toast('무엇을 알릴지 하나 골라 
 let EDIT='',ED={};
 function editForm(s){const row=(k)=>'<div class="erow">'+ICO(RI[k][0],RI[k][1])+'<span>'+RI[k][1]+'</span>'+['○','△','×',''].map(v=>'<button class="chip" data-edv="'+k+'|'+v+'" aria-pressed="'+((ED[k]||'')==v)+'">'+(v||'?')+'</button>').join('')+'</div>';
   const t=today().slice(0,7);
-  return '<div class="repf">'+row('car')+row('tent')+row('fire')+row('sig')+row('flat')+row('quiet')+
+  const pos='<div class="erow" style="flex-wrap:wrap">'+ICO('map-pin','위치')+'<span>위치</span><small class="meta" style="flex-basis:100%;margin:-2px 0 4px">'+(s.lat?'직접 정한 위치 '+s.lat.toFixed(5)+', '+s.lng.toFixed(5):'카카오 검색 위치 (열 때마다 조회)')+'</small><button class="chip" data-pospick="'+esc(s.id)+'">'+ICO('crosshair')+'지도에서 고르기</button><button class="chip" data-posme="'+esc(s.id)+'">'+ICO('current-location')+'지금 내 위치</button>'+(s.lat?'<button class="chip" data-posclr="'+esc(s.id)+'">지우기</button>':'')+'</div>';
+  return '<div class="repf">'+pos+row('car')+row('tent')+row('fire')+row('sig')+row('flat')+row('quiet')+
   '<input class="inp" id="ed-note" maxlength="200" placeholder="규칙 메모 (예: 텐트는 무료 구역만)" value="'+esc(ED.rnote||'')+'">'+
   '<div class="btns">'+[['내가 확인 '+t,'me'],['후기 기준 '+t,'rv'],['확인 필요','nd']].map(([v,c])=>'<button class="chip" data-edchk="'+esc(v)+'" aria-pressed="'+(ED.rchk==v)+'">'+esc(v)+'</button>').join('')+'</div>'+
   '<div class="btns"><button class="btn p" data-edsave="'+esc(s.id)+'">'+ICO('device-floppy')+'저장</button><button class="btn" data-edcancel>닫기</button></div></div>';}
@@ -660,6 +668,31 @@ async function saveEdit(s){ED.rnote=($('#ed-note')||{}).value||'';const edits={'
     Object.assign(s,{car:ED.car||'',tent:ED.tent||'',fire:ED.fire||'',sig:ED.sig||'',flat:ED.flat||'',quiet:ED.quiet||'',rnote:ED.rnote.trim(),rchk:ED.rchk||''});try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}
     EDIT='';render();renderSheet();toast('저장했습니다. 시트에도 기록했습니다.');}
   catch(e){toast('저장하지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
+/* 함께 확인: 도착 기록이 있는 로그인 사용자가 "됐어요/안 됐어요"를 남김 → 최근 90일 사람 수 */
+function cfHtml(s){const c=s.cf,md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8)):'';
+  const sum=c?'<span class="cfs"><b class="o">○ '+c.o+'명</b> <b class="x">× '+c.x+'명</b> <small>마지막 '+md(c.d)+' '+esc(c.r||'')+'</small></span>':'<span class="cfs"><small>아직 확인한 사람이 없습니다</small></span>';
+  return '<div class="cf">'+ICO('users','함께 확인')+' <b>함께 확인</b> '+sum+'<div class="btns"><span class="meta">여기서 차박해 보셨나요?</span><button class="chip" data-cf="'+esc(s.id)+'|o">👍 됐어요</button><button class="chip" data-cf="'+esc(s.id)+'|x">👎 안 됐어요</button></div></div>';}
+async function sendCf(id,res){const s=P(id);if(!s)return;
+  if(!AUTH){toast('로그인하면 남길 수 있습니다. 내 정보 → 카카오로 시작하기',4000);return;}
+  const recent=Store.visits(id).some(d=>(new Date(today())-new Date(d))/864e5<=7);
+  if(!recent){toast('여기서 차박한 뒤 남길 수 있습니다. 현장에서 📍 도착을 먼저 눌러 주십시오.',4500);return;}
+  try{const j=await api({confirm:{tok:AUTH.tok,id,res}});if(j.relogin){logout(true);return;}if(!j.ok)throw new Error(j.error||'');
+    s.cf=j.cf||s.cf;try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}renderSheet();toast(res=='o'?'👍 고맙습니다. 다른 분들께 큰 도움이 됩니다.':'👎 알려 주셔서 고맙습니다. 운영자가 확인하겠습니다.',3500);}
+  catch(e){toast('남기지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),4000);}}
+/* 위치 직접 정하기 (관리자): 지도 가운데 + 로 고르거나 지금 내 위치. 시트 위도·경도 칸에 저장 */
+let PICK='';
+async function savePos(id,lat,lng){const s=P(id);if(!s)return;
+  try{const j=await admCall({op:'pos',id,lat:lat==null?'':lat,lng:lng==null?'':lng});if(!j.ok)throw new Error(j.error||'');
+    if(lat==null){delete s.lat;delete s.lng;}else{s.lat=+lat.toFixed(6);s.lng=+lng.toFixed(6);}
+    try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}fitKey='';if(lat==null)loadLoc();render();if(openId==id)renderSheet();toast(lat==null?'직접 정한 위치를 지웠습니다.':'위치를 저장했습니다. 다음부터 바로 표시됩니다.');}
+  catch(e){toast('저장하지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
+function startPick(id){const s=P(id),l=s&&pLoc(s);PICK=id;closeSheet();if(view!='map')show('map');
+  if(!LISTON){}else{window.scrollTo({top:0});}
+  $('#pickui').classList.remove('hide');$('#tools').classList.add('hide');
+  if(LM&&l)LM.setView([l.lat,l.lng],Math.max(LM.getZoom(),17));}
+function endPick(){PICK='';$('#pickui').classList.add('hide');$('#tools').classList.remove('hide');}
+$('#pick-no').addEventListener('click',()=>{const id=PICK;endPick();if(id)openSheet(id);});
+$('#pick-ok').addEventListener('click',()=>{const id=PICK,c=LM.getCenter();endPick();savePos(id,c.lat,c.lng).then(()=>openSheet(id));});
 /* 최근 후기: 다음 블로그 실시간 (저장 안 함) */
 const BLOG={};
 function loadBlog(s){if(!PROXY_URL||BLOG[s.id]=='wait')return;BLOG[s.id]='wait';renderSheet();
@@ -839,6 +872,7 @@ function sheetHtml(s){
   forestCheck(s,l);evCheck(s,l);
   h+=rulesHtml(s,forestHtml(s));
   h+='<div class="mine" style="margin-top:12px"><button class="bkbtn" data-bucket="'+s.id+'" aria-pressed="'+bk+'"><i class="ti ti-heart" aria-hidden="true"></i>'+(bk?'담았음':'담기')+'</button><button class="bkbtn rep" data-report="'+esc(s.id)+'" aria-expanded="'+(REP==s.id)+'"><i class="ti ti-flag" aria-hidden="true"></i>제보</button><button class="bkbtn arr" data-arrive="'+esc(s.id)+'"><i class="ti ti-map-pin-check" aria-hidden="true"></i>'+(Store.visits(s.id).includes(today())?'도착함':'도착')+'</button>'+(admKey()?'<button class="bkbtn rep" data-edit="'+esc(s.id)+'" aria-expanded="'+(EDIT==s.id)+'"><i class="ti ti-pencil" aria-hidden="true"></i>고치기</button>':'')+heartsHtml(s.id)+'</div>';
+  h+=cfHtml(s);
   if(REP==s.id)h+=repForm(s);
   if(EDIT==s.id)h+=editForm(s);
   h+='<div class="quad"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실<b>'+((nt[0]&&nt[0][2]<0.2)?fd(nt[0][2]):vt.site.length?'안에 있음':nt[0]?fd(nt[0][2]):vt.town.length?'마을 '+vt.town.length+'곳':'-')+'</b></div><div><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳<b>'+(nb[0]?fd(nb[0][2]):'-')+'</b></div><div><i class="ti ti-sunrise" aria-hidden="true"></i>일출<b>'+sun(y,m,d,sl.lat,sl.lng,1)+'</b></div><div><i class="ti ti-sunset" aria-hidden="true"></i>일몰<b>'+sun(y,m,d,sl.lat,sl.lng,0)+'</b></div></div>';
@@ -1008,6 +1042,12 @@ document.addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]');if(ed){const s=P(ed.dataset.edit);EDIT=EDIT==ed.dataset.edit?'':ed.dataset.edit;REP='';ED={car:s.car||'',tent:s.tent||'',fire:s.fire||'',sig:s.sig||'',flat:s.flat||'',quiet:s.quiet||'',rnote:s.rnote||'',rchk:s.rchk||''};renderSheet();return;}
   const edv=e.target.closest('[data-edv]');if(edv){const [k,v]=edv.dataset.edv.split('|');ED.rnote=($('#ed-note')||{}).value||ED.rnote;ED[k]=v;renderSheet();return;}
   const edc=e.target.closest('[data-edchk]');if(edc){ED.rnote=($('#ed-note')||{}).value||ED.rnote;ED.rchk=ED.rchk==edc.dataset.edchk?'':edc.dataset.edchk;renderSheet();return;}
+  const cfb=e.target.closest('[data-cf]');if(cfb){const [id,r]=cfb.dataset.cf.split('|');sendCf(id,r);return;}
+  const pp=e.target.closest('[data-pospick]');if(pp){startPick(pp.dataset.pospick);return;}
+  const pm=e.target.closest('[data-posme]');if(pm){const id=pm.dataset.posme;if(!navigator.geolocation){toast('이 브라우저는 위치 기능을 지원하지 않습니다.');return;}toast('위치를 확인하는 중입니다…',8000);
+    navigator.geolocation.getCurrentPosition(g=>{const s=P(id),l=s&&pLoc(s),la=g.coords.latitude,lo=g.coords.longitude;const d=l?km(l.lat,l.lng,la,lo):0;
+      if(d>1&&!confirm('지금 위치가 지도 위치에서 '+fd(d)+' 떨어져 있습니다. 그래도 이 자리로 저장할까요?'))return;savePos(id,la,lo);},()=>toast('위치를 확인하지 못했습니다. 위치 권한을 확인하십시오.',4000),{enableHighAccuracy:true,timeout:15000});return;}
+  const pc=e.target.closest('[data-posclr]');if(pc){if(confirm('직접 정한 위치를 지우고 카카오 검색 위치로 돌아갈까요?'))savePos(pc.dataset.posclr,null,null);return;}
   const eds=e.target.closest('[data-edsave]');if(eds){const s=P(eds.dataset.edsave);if(s)saveEdit(s);return;}
   if(e.target.closest('[data-edcancel]')){EDIT='';renderSheet();return;}
   const rp=e.target.closest('[data-report]');if(rp){REP=REP==rp.dataset.report?'':rp.dataset.report;REPK='';renderSheet();return;}
