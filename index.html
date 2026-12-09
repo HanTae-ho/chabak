@@ -489,8 +489,8 @@ async function loadLoc(){   // 지금 고른 지역 먼저, 100개씩 나눠 동
   const parts=[];for(let i=0;i<qs.length;i+=100)parts.push(qs.slice(i,i+100));
   let okAny=false,errAny=false;
   await Promise.all(parts.map(async part=>{
-    try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({qs:part})});
-      const j=await r.json();if(!j.ok||!j.results)throw new Error(j.error||'조회 실패');
+    try{const one=async()=>{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({qs:part})});const j=await r.json();if(!j.ok||!j.results)throw new Error(j.error||'조회 실패');return j;};
+      let j;try{j=await one();}catch(e1){await new Promise(z=>setTimeout(z,1500));j=await one();}   // 한 번 실패하면 1.5초 뒤 다시
       j.results.forEach((x,i)=>{const q=part[i];LOC[q]=(x&&(!x.src||sidoOk(SQ[q],x)))?x:0;});okAny=true;}
     catch(e){errAny=true;}
     finally{part.forEach(q=>LOCW.delete(q));}
@@ -918,7 +918,8 @@ function drawMap(){
   toolUI();
   const key=(query||sido)+'|'+gu+'|'+vis.length;
   if(sl){if(!LM.getBounds().pad(-0.15).contains([sl.lat,sl.lng])||LM.getZoom()<12)LM.setView([sl.lat,sl.lng],Math.max(LM.getZoom(),12));}
-  else if(key!==fitKey&&vis.length){fitKey=key;LM.fitBounds(L.latLngBounds(vis.map(p=>{const l=pLoc(p);return [l.lat,l.lng]})),{padding:[30,30],maxZoom:13});}
+  else if(key!==fitKey&&vis.length&&!filtered().some(p=>!pLoc(p)&&LOCW.has(p.q))){fitKey=key;   // 고른 지역 위치가 다 온 뒤 한 번만 맞춤
+    LM.fitBounds(L.latLngBounds(vis.map(p=>{const l=pLoc(p);return [l.lat,l.lng]})),{padding:[30,30],maxZoom:13});}
 }
 
 
