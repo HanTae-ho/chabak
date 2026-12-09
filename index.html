@@ -170,8 +170,10 @@ details.fold summary{font-size:15px}
 .lhead #listhide{margin-left:auto}
 .morebox{max-width:1100px;margin:0 auto;padding:4px 0 2px}
 .mn{margin-left:4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#18201e;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 4px}
-.evm{font-size:13px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4);background:#8aa3a0}
-.evm.ok{background:#3ecf8e}.evm.busy{background:#f0b35a}
+.evm{display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.evm.fast{width:30px;height:30px;border-radius:50%;background:#2f7bff;font-size:15px}
+.evm.slow{width:24px;height:24px;border-radius:6px;background:#8b5cf6;font-size:12px}
+.evm.busy{opacity:.45;filter:grayscale(.4)}
 @media (max-width:899px){.layout.listoff .listwrap{display:none}.layout.listoff .fig{height:var(--fullmap,70vh)}}
 @media (min-width:900px){.listpill,#listhide{display:none!important}}
 .nomap{height:120px;display:grid;place-items:center;color:var(--sub);font-size:14px;text-align:center;padding:0 20px}
@@ -791,8 +793,8 @@ function evLoad(click){if(!F.ev||!LM)return;if(LM.getZoom()<11){EVN='+';toolUI()
 function drawEv(){EVP=[];if(!F.ev)return;const seen=new Set();
   Object.values(EVC).forEach(j=>{if(!j||j=='wait'||!j.fast)return;j.fast.concat(j.slow).forEach(x=>{const id=x.nm+'|'+x.lat;if(seen.has(id))return;seen.add(id);
     const g=x.fast.n?x.fast:x.slow,av=g.ok>0;EVP.push({lat:x.lat,lng:x.lng});
-    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(av?'ok':'busy')+'" aria-hidden="true">⚡</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
-     .bindPopup('<b>'+esc(x.nm)+'</b><br>'+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대 비어 있음':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(x.fast.n?'fast':'slow')+(av?'':' busy')+'" aria-hidden="true">'+(x.fast.n?'⚡':'🔌')+'</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
+     .bindPopup('<b>'+(x.fast.n?'⚡ 급속':'🔌 완속')+' · '+esc(x.nm)+'</b><br>'+(av?'비어 있음':'모두 사용 중')+' · '+(x.fast.n?'급속 '+x.fast.ok+'/'+x.fast.n+'대':'')+(x.slow.n?(x.fast.n?' · ':'')+'완속 '+x.slow.ok+'/'+x.slow.n+'대':'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
   const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=k&&EVC[k]=='wait'?null:(LM.getZoom()<11?'+':EVP.length);}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
 const TW={};let TWWAIT=false;
