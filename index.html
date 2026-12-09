@@ -170,7 +170,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <div class="btns"><button class="btn p" id="bk-out"><i class="ti ti-copy" aria-hidden="true"></i>백업 코드 복사</button></div></div>
 <div class="sec"><h3>가져오기</h3><p class="meta">다른 기기에서 복사한 백업 코드를 붙여 넣으면 지금 기록에 합쳐집니다.</p><textarea id="bk-in" placeholder="CHABAK1:로 시작하는 코드"></textarea><div class="btns"><button class="btn" id="bk-imp">가져오기</button></div></div>
 <details class="foot"><summary>자료 출처·안내</summary>
-<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 행정안전부 전국 공중화장실 자료(2026-12-09 받음, 주소 기준으로 차박지 안·같은 마을 화장실을 찾음). 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
+<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 지번이 있는 화장실은 국토교통부 연속지적도(브이월드, 2026-11 자료)의 같은 필지 중심을 위치로 썼으므로 실제 위치와 수십 m 다를 수 있으며, 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
 <p>거리는 직선거리입니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 몇 분 다를 수 있습니다. 해변·공영주차장에서는 취사·텐트 설치를 삼가고 쓰레기는 되가져가 주십시오.</p>
 <p>길안내는 위에서 고른 앱으로 열리며, 휴대폰에 그 앱이 있어야 합니다. 내 위치는 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않습니다.</p>
 </details>
@@ -390,12 +390,19 @@ const pLoc=p=>LOC[p.q]||null;
 const bLoc=b=>LOC[b[3]]||null;
 const tLoc=t=>t[4]==1?{lat:t[1],lng:t[2]}:(LOC[t[5]]||null);
 const TOILET_KM=1,BATH_KM=10;   // 화장실은 걸어서, 씻을 곳은 차로 갈 만한 거리
-function nearT(loc,max){return loc?T.map(t=>[t,tLoc(t)]).filter(x=>x[1]).map(([t,l])=>[t,l,km(loc.lat,loc.lng,l.lat,l.lng)]).sort((a,b)=>a[2]-b[2]).filter(x=>x[2]<=max).slice(0,3):[];}
-/* 전국 공중화장실(주소만, 좌표 없음): 차박지를 기준점으로 '차박지 안'·'같은 마을' 화장실을 찾음 */
+/* 전국 공중화장실 중 지번이 연속지적도(국토교통부·브이월드 공개 자료) 필지와 맞은 곳은 필지 중심 좌표가 있음 → 5km 칸으로 나눠 둠 */
+const TG={},gk=(a,b)=>Math.floor(a*20)+','+Math.floor(b*20);
+function gridAdd(d){d.forEach(r=>{if(r.length>8&&r[7]){const t=[r[0],r[7],r[8],r[6],1,'',r[4]||r[5]];t.nat=1;r._t=t;(TG[gk(r[7],r[8])]=TG[gk(r[7],r[8])]||[]).push(t);}});}
+function nearT(loc,max){if(!loc)return [];
+  const a=T.map(t=>[t,tLoc(t)]).filter(x=>x[1]).map(([t,l])=>[t,l,km(loc.lat,loc.lng,l.lat,l.lng)]).filter(x=>x[2]<=max);
+  const ga=Math.floor(loc.lat*20),gb=Math.floor(loc.lng*20);
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)(TG[(ga+i)+','+(gb+j)]||[]).forEach(t=>{const k=km(loc.lat,loc.lng,t[1],t[2]);if(k<=max&&!a.some(x=>Math.abs(x[2]-k)<0.03&&km(x[1].lat,x[1].lng,t[1],t[2])<0.05))a.push([t,{lat:t[1],lng:t[2]},k]);});
+  return a.sort((x,y)=>x[2]-y[2]).slice(0,3);}
+/* 전국 공중화장실: 좌표가 있는 곳은 거리로, 좌표가 없는 곳(도로명만 있는 곳 등)은 차박지를 기준점으로 '차박지 안'·'같은 마을'로 찾음 */
 const TFILE={'제주':'jeju','전남·광주':'jeonnam','전북':'jeonbuk','경남':'gyeongnam','경북':'gyeongbuk','충남':'chungnam','충북':'chungbuk','강원':'gangwon','경기':'gyeonggi','서울':'seoul','인천':'incheon','부산':'busan','대구':'daegu','대전':'daejeon','울산':'ulsan','세종':'sejong'};
 const TCACHE={};
 function loadToilets(sd){const f=TFILE[sd];if(!f)return null;if(TCACHE[f])return TCACHE[f];
-  TCACHE[f]={loading:true,d:[]};fetch('data/toilets/'+f+'.json').then(r=>r.json()).then(j=>{TCACHE[f]={d:j.d||[]};if(openId&&openId!='__form')renderSheet();}).catch(()=>{TCACHE[f]={d:[],err:1}});return TCACHE[f];}
+  TCACHE[f]={loading:true,d:[]};fetch('data/toilets/'+f+'.json').then(r=>r.json()).then(j=>{TCACHE[f]={d:j.d||[]};gridAdd(TCACHE[f].d);},()=>{TCACHE[f]={d:[],err:1}}).then(()=>{try{render();if(openId&&openId!='__form')renderSheet();}catch(e){}});return TCACHE[f];}
 function parseAd(a){const toks=String(a||'').replace(/\(.*?\)/g,' ').split(/\s+/).filter(Boolean);let sgg='',emd='',ri='';
   toks.forEach((x,i)=>{if(!sgg&&i<=2&&/(시|군|구)$/.test(x)&&!/(특별시|광역시|특별자치시)$/.test(x)){sgg=x;return;}
     if(sgg&&!emd&&/(읍|면|동|가)$/.test(x)&&!/\d/.test(x)){emd=x;return;}
@@ -411,7 +418,7 @@ function villageToilets(s,l){const c=loadToilets(s.sido);if(!c)return {state:'no
   const known=new Set(nearT(l,TOILET_KM).map(x=>x[0][0]));   // 좌표로 이미 나온 화장실은 빼기
   const f=a=>a.filter(r=>!known.has(r[0])).slice(0,6);
   return {state:'ok',site:f(site),town:f(town),where:ri||emd};}
-function vRow(r,tag){const ad=r[4]||r[5];return '<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(r[0])+'</b> <span class="tag">'+tag+'</span></div><div class="d"></div><div class="s">'+(r[6]?esc(r[6])+' 개방 · ':'')+esc(ad)+'</div><div class="s btns">'+navBtn(r[0],null,ad)+'</div></div>';}
+function vRow(r,tag,l){const ad=r[4]||r[5],k=(l&&r.length>8&&r[7])?km(l.lat,l.lng,r[7],r[8]):null;return '<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(r[0])+'</b> <span class="tag">'+tag+'</span></div><div class="d">'+(k!=null?fd(k):'')+'</div><div class="s">'+(r[6]?esc(r[6])+' 개방 · ':'')+esc(ad)+'</div><div class="s btns">'+navBtn(r[0],(r.length>8&&r[7])?{lat:r[7],lng:r[8]}:null,ad)+'</div></div>';}
 
 /* 전국 씻을 곳: 행정안전부 목욕장업 인허가 자료(영업 중, 공공데이터라 좌표 저장 가능) */
 let NB=[];
@@ -504,7 +511,7 @@ function drawMap(){
 
 /* ===== 목록 ===== */
 const heartTxt=id=>{const v=Store.heart(id);return v?'♥'.repeat(v):''};
-function plist(){const a=filtered();
+function plist(){const a=filtered();[...new Set(a.map(p=>p.sido))].forEach(loadToilets);
   $('#lcount').textContent=(query?'"'+query+'" 검색 ':(sido+(gu=='전체'?'':' · '+gu)+' '))+a.length+'곳';
   $('#plist').innerHTML=a.length?a.map(p=>{const l=pLoc(p);const t=nearT(l,TOILET_KM)[0],b=nearB(l)[0];
     const bits=[esc(p.gu+' · '+p.t)];if(t)bits.push('<span><i class="ti ti-toilet-paper" aria-label="화장실"></i> '+fd(t[2])+'</span>');if(b)bits.push('<span><i class="ti ti-bath" aria-label="씻을 곳"></i> '+fd(b[2])+'</span>');
@@ -520,14 +527,14 @@ function sheetHtml(s){
   const nt=nearT(l,TOILET_KM),vt=villageToilets(s,l),nb=nearB(l),vs=Store.visits(s.id),bk=Store.inBucket(s.id),hv=Store.heart(s.id);const addr=s.ad.replace(/\(.*?\)/g,'').trim();
   let h='<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">'+esc(s.n)+'</h2><div class="meta">'+esc(s.sido+' · '+s.gu+' · '+s.t+((s.th||[]).length?' · '+s.th.join('·'):''))+'</div></div><button class="close" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="sbody">';
   h+='<div class="mine"><button class="bkbtn" data-bucket="'+s.id+'" aria-pressed="'+bk+'"><i class="ti ti-heart" aria-hidden="true"></i>'+(bk?'담았음':'담기')+'</button>'+heartsHtml(s.id)+'<span class="hl">'+(hv?'내 하트':'다녀왔다면 하트를 눌러 주십시오')+'</span></div>';
-  h+='<div class="quad"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실<b>'+(nt[0]?fd(nt[0][2]):vt.site.length?'안에 있음':vt.town.length?'마을 '+vt.town.length+'곳':'-')+'</b></div><div><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳<b>'+(nb[0]?fd(nb[0][2]):'-')+'</b></div><div><i class="ti ti-sunrise" aria-hidden="true"></i>일출<b>'+sun(y,m,d,sl.lat,sl.lng,1)+'</b></div><div><i class="ti ti-sunset" aria-hidden="true"></i>일몰<b>'+sun(y,m,d,sl.lat,sl.lng,0)+'</b></div></div>';
+  h+='<div class="quad"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실<b>'+((nt[0]&&nt[0][2]<0.2)?fd(nt[0][2]):vt.site.length?'안에 있음':nt[0]?fd(nt[0][2]):vt.town.length?'마을 '+vt.town.length+'곳':'-')+'</b></div><div><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳<b>'+(nb[0]?fd(nb[0][2]):'-')+'</b></div><div><i class="ti ti-sunrise" aria-hidden="true"></i>일출<b>'+sun(y,m,d,sl.lat,sl.lng,1)+'</b></div><div><i class="ti ti-sunset" aria-hidden="true"></i>일몰<b>'+sun(y,m,d,sl.lat,sl.lng,0)+'</b></div></div>';
   h+='<label class="datebar">일출·일몰 날짜 <input type="date" id="sh-day" value="'+day+'"> '+m+'월 '+d+'일 ('+DOW[w]+')</label>';
   h+='<div class="go">'+navBtn(s.n,l,addr,1)+(l?'<a class="btn" href="'+mapLink(s.n,l,addr)+'" aria-label="지도에서 보기"><i class="ti ti-map-pin" aria-hidden="true"></i>지도</a>':'')+'</div>';
   if(s.note)h+='<div class="note">'+esc(s.note)+(s.chk?' <span class="meta">('+esc(s.chk)+' 확인)</span>':'')+'</div>';
   h+='<details class="fold" open><summary><span>화장실 · 씻을 곳<small>'+(nt.length+vt.site.length+vt.town.length)+'곳 · '+nb.length+'곳</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+
-    nt.map(([t,tl,k])=>'<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(t[0])+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+(t[3]?esc(t[3])+' 개방 · ':'')+esc(t[6])+'</div><div class="s btns">'+navBtn(t[0],tl,t[6])+'</div></div>').join('')+
-    vt.site.map(r=>vRow(r,'차박지 안')).join('')+vt.town.map(r=>vRow(r,'같은 마을'+(vt.where?' ('+esc(vt.where)+')':''))).join('')+
-    ((nt.length||vt.site.length||vt.town.length)?'':'<div class="row"><div class="s">'+(vt.state=='loading'?'화장실 자료를 불러오는 중…':'1km 안과 같은 마을에서 확인된 화장실 자료가 없습니다.')+'</div></div>')+
+    vt.site.map(r=>vRow(r,'차박지 안',l)).join('')+nt.map(([t,tl,k])=>'<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(t[0])+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+(t[3]?esc(t[3])+' 개방 · ':'')+esc(t[6])+'</div><div class="s btns">'+navBtn(t[0],tl,t[6])+'</div></div>').join('')+
+    vt.town.map(r=>vRow(r,'같은 마을'+(vt.where?' ('+esc(vt.where)+')':''),l)).join('')+
+    ((nt.length||vt.site.length||vt.town.length)?'':'<div class="row"><div class="s">'+(vt.state=='loading'?'화장실 자료를 불러오는 중…':TOILET_KM+'km 안과 같은 마을에서 확인된 화장실 자료가 없습니다.')+'</div></div>')+
     (nb.length?nb.map(([b,bl,k])=>bathRow(b,bl,k)).join(''):'<div class="row"><div class="s">'+(l?BATH_KM+'km 안에 확인된 씻을 곳 자료가 없습니다.':'위치를 불러오면 가까운 씻을 곳을 보여 드립니다.')+'</div></div>')+
     '<div class="btns"><a class="btn" href="'+searchLink(s.n+' 근처 화장실')+'">화장실 더 찾기</a><a class="btn" href="'+searchLink(s.n+' 근처 목욕탕')+'">목욕탕 더 찾기</a></div></details>';
   const area=s.ad.split(' ').slice(0,2).join(' ');const see=SEE[s.gu]||[];
