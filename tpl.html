@@ -173,6 +173,7 @@ details.fold summary{font-size:15px}
 .lhead #listhide{margin-left:auto}
 .morebox{max-width:1100px;margin:0 auto;padding:4px 0 2px}
 .mn{margin-left:4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#18201e;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 4px}
+.cpm{font-size:15px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;transform:translate(-50%,-50%);background:#2e7d4f;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .evm{display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .evm.fast{width:30px;height:30px;border-radius:50%;background:#2f7bff;font-size:15px}
 .evm.slow{width:24px;height:24px;border-radius:6px;background:#8b5cf6;font-size:12px}
@@ -205,7 +206,7 @@ details.fold summary{font-size:15px}
 <div class="mapbox" id="mapbox">
 <div class="fig" id="fig"><div id="lmap" role="region" aria-label="차박지 지도"></div><div class="mapmsg hide" id="mapmsg"></div></div>
 <div class="pickui hide" id="pickui"><div class="pickx" aria-hidden="true"><i class="ti ti-crosshair"></i></div><div class="pickbar"><span>지도를 움직여 가운데 + 를 차박지에 맞추십시오</span><div class="btns"><button class="btn p" id="pick-ok">이 자리로 저장</button><button class="btn" id="pick-no">취소</button></div></div></div>
-<div class="tools" id="tools" role="toolbar" aria-label="지도 도구"><button class="tool" data-tool="route" aria-pressed="false"><i class="ti ti-route" aria-hidden="true"></i><span>경로</span><b class="tn hide"></b></button><button class="tool" data-tool="fest" aria-pressed="false"><i class="ti ti-confetti" aria-hidden="true"></i><span>축제</span><b class="tn hide"></b></button><button class="tool" data-tool="bath" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i><span>씻을 곳</span><b class="tn hide"></b></button><button class="tool" data-tool="ev" aria-pressed="false"><i class="ti ti-charging-pile" aria-hidden="true"></i><span>충전소</span><b class="tn hide"></b></button><button class="tool" data-tool="tonight" aria-pressed="false"><i class="ti ti-moon-stars" aria-hidden="true"></i><span>오늘 밤</span><b class="tn hide"></b></button></div><button class="listpill hide" id="listpill"><i class="ti ti-list" aria-hidden="true"></i>목록 <b id="lp-n"></b></button>
+<div class="tools" id="tools" role="toolbar" aria-label="지도 도구"><button class="tool" data-tool="route" aria-pressed="false"><i class="ti ti-route" aria-hidden="true"></i><span>경로</span><b class="tn hide"></b></button><button class="tool" data-tool="fest" aria-pressed="false"><i class="ti ti-confetti" aria-hidden="true"></i><span>축제</span><b class="tn hide"></b></button><button class="tool" data-tool="bath" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i><span>씻을 곳</span><b class="tn hide"></b></button><button class="tool" data-tool="ev" aria-pressed="false"><i class="ti ti-charging-pile" aria-hidden="true"></i><span>충전소</span><b class="tn hide"></b></button><button class="tool" data-tool="camp" aria-pressed="false"><i class="ti ti-tent" aria-hidden="true"></i><span>캠핑장</span><b class="tn hide"></b></button><button class="tool" data-tool="tonight" aria-pressed="false"><i class="ti ti-moon-stars" aria-hidden="true"></i><span>오늘 밤</span><b class="tn hide"></b></button></div><button class="listpill hide" id="listpill"><i class="ti ti-list" aria-hidden="true"></i>목록 <b id="lp-n"></b></button>
 <button class="locbtn" id="nearme" aria-label="내 위치에서 가까운 차박지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg></button>
 </div>
 <section class="listwrap"><div class="grab" aria-hidden="true"></div>
@@ -258,7 +259,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <div class="sec"><h3><i class="ti ti-adjustments" aria-hidden="true"></i> 설정</h3><h4>차박 방식</h4><p class="meta">"차박 가능" 걸러 보기와 목록 표시가 이 방식에 맞춰집니다.</p><div class="btns" id="modepick"></div><h4>화면</h4><div class="btns" id="themepick"></div><h4>처음 보여 줄 지역</h4><div class="btns" id="sidopick"></div><h4>지도에 보일 버튼</h4><div class="btns" id="toolpick"></div><h4>지도 화면 목록 (휴대폰)</h4><div class="btns" id="listpick"></div><h4>길안내 앱</h4><p class="meta">길안내, 지도에서 보기, 근처 찾기 버튼이 이 앱으로 열립니다.</p><div class="btns" id="navipick"></div></div>
 <div class="sec"><h3><i class="ti ti-device-mobile" aria-hidden="true"></i> 앱</h3><h4>홈 화면에 바로가기</h4><div id="inst"></div><h4>오프라인</h4><p class="meta">홈 화면 앱은 한 번 본 화면과 자료를 휴대폰에 저장해, 신호가 없어도 열립니다.</p><div class="btns"><button class="btn" data-offline><i class="ti ti-download" aria-hidden="true"></i>담은 곳 자료 미리 저장</button></div></div>
 <details class="foot"><summary>자료 출처·안내</summary>
-<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 날씨: Open-Meteo.com (CC BY 4.0). 축제: 한국관광공사 관광정보. 경로: OSRM · OpenStreetMap. 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 화장실 위치는 도로명주소가 있으면 행정안전부 위치정보요약DB(2026-11, 건물 출입구 위치)를, 없으면 국토교통부 연속지적도(브이월드, 2026-11)의 같은 필지 중심을 썼으므로 실제 위치와 수십 m 다를 수 있습니다. 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
+<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 날씨: Open-Meteo.com (CC BY 4.0). 축제·캠핑장: 한국관광공사 관광정보·고캠핑. 경로: OSRM · OpenStreetMap. 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 화장실 위치는 도로명주소가 있으면 행정안전부 위치정보요약DB(2026-11, 건물 출입구 위치)를, 없으면 국토교통부 연속지적도(브이월드, 2026-11)의 같은 필지 중심을 썼으므로 실제 위치와 수십 m 다를 수 있습니다. 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
 <p>거리는 직선거리입니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 몇 분 다를 수 있습니다. 해변·공영주차장에서는 취사·텐트 설치를 삼가고 쓰레기는 되가져가 주십시오.</p>
 <p>길안내는 위에서 고른 앱으로 열리며, 휴대폰에 그 앱이 있어야 합니다. 내 위치는 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않습니다.</p>
 </details>
@@ -576,7 +577,7 @@ function acctBox(){const b=$('#acct');if(!b)return;
   else b.innerHTML='<h3><i class="ti ti-login" aria-hidden="true"></i> 로그인</h3><p class="meta">로그인하면 기록이 폰·아이패드 어디서나 같게 보입니다. 로그인하지 않아도 모든 기능을 쓸 수 있습니다.</p>'+(CONSENT?PRIVACY+'<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>':'')+'<div class="btns"><button class="btn kakao" data-login>'+ICO('message-circle')+'카카오로 시작하기</button>'+(GOOGLE_CLIENT_ID?(CONSENT?'<div id="gbtn"></div>':'<button class="btn" data-login>'+ICO('brand-google')+'구글로 시작하기</button>'):'')+'</div>';
   if(!AUTH&&CONSENT&&GOOGLE_CLIENT_ID)gInit();}
 /* 구글 로그인 (Google Identity Services): 동의 체크 후 구글 버튼 → ID 토큰을 서버가 구글에 확인 */
-const GOOGLE_CLIENT_ID='';   // Google Cloud 콘솔에서 만든 웹 클라이언트 ID (정해지면 넣음)
+const GOOGLE_CLIENT_ID='558619496751-0qtt1f0k084m65qjk7bv64nran3o64en.apps.googleusercontent.com';   // Google Cloud 콘솔에서 만든 웹 클라이언트 ID (정해지면 넣음)
 let gLoaded=false;
 function gInit(){const go=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:gDone});const el=$('#gbtn');if(el)google.accounts.id.renderButton(el,{theme:'filled_black',text:'continue_with',shape:'pill',locale:'ko'});}catch(e){}};
   if(window.google&&google.accounts)return go();if(gLoaded)return;gLoaded=true;const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=go;document.head.appendChild(sc);}
@@ -743,7 +744,7 @@ function blogHtml(s){const b=BLOG[s.id];
   return '<div class="blog">'+(b.items||[]).map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d+' · '+x.b)+'</small></a>').join('')+'</div><p class="meta">다음 블로그 · 글쓴이 경험 기준</p>';}
 
 /* ===== 화면 상태 ===== */
-const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false};
+const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false,camp:false};
 
 function filtered(){
   let a=query?PLACES.filter(p=>(p.n+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.th||[]).join(' ')).includes(query)):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
@@ -793,12 +794,12 @@ $('#q').addEventListener('input',e=>{query=e.target.value.trim();if(view!='map')
 $('#sort').addEventListener('change',e=>{sortBy=e.target.value;if(sortBy=='near'&&!me)locate(false);render();});
 
 /* ===== 지도 도구 (경로·축제·씻을 곳·충전소·오늘 밤) ===== */
-const TOOLS=['route','fest','bath','ev','tonight'];
+const TOOLS=['route','fest','bath','ev','camp','tonight'];
 const toolHidden=()=>Store.ui('toolsOff')||[];
 function toolUI(){const off=toolHidden();
   document.querySelectorAll('[data-tool]').forEach(b=>{const k=b.dataset.tool;b.classList.toggle('hide',off.includes(k));
     const on=k=='route'?!!ROUTE.res:!!F[k];b.setAttribute('aria-pressed',on);
-    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='bath')n=inView(BATHP);else if(k=='ev'){const ek=LM&&LM.getZoom()>=11?evKey(LM.getCenter()):'';n=EVN==null?'…':EVN=='+'?'+':inView(EVP)+(EVW[ek]?'…':EVF[ek]?'!':'');}else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
+    let n='';if(on){if(k=='route')n=ROUTE.res.list.length;else if(k=='fest')n=festInView();else if(k=='camp')n=CPN==null?'…':CPN=='+'?'+':inView(CPP);else if(k=='bath')n=inView(BATHP);else if(k=='ev'){const ek=LM&&LM.getZoom()>=11?evKey(LM.getCenter()):'';n=EVN==null?'…':EVN=='+'?'+':inView(EVP)+(EVW[ek]?'…':EVF[ek]?'!':'');}else if(k=='tonight')n=TWWAIT?'…':filtered().length;}
     const t=b.querySelector('.tn');t.textContent=n;t.classList.toggle('hide',n===''||n==null);});}
 function festIn(x,sd){const ad=x.a||'',re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;
   if(ad){if(sd=='전남·광주')return /전라남|전남|광주광역/.test(ad)&&!/경기/.test(ad);return re.test(ad);}
@@ -823,6 +824,20 @@ function drawEv(){EVP=[];if(!F.ev)return;const seen=new Set();
     L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="evm '+(x.fast.n?'fast':'slow')+(es=='ok'?'':es=='down'?' down':es=='unk'?' unk':' busy')+'" aria-hidden="true">'+(x.fast.n?'⚡':'🔌')+'</div>',iconSize:[0,0]}),title:x.nm,alt:x.nm,keyboard:false})
      .bindPopup('<b>'+(x.fast.n?'⚡ 급속':'🔌 완속')+' · '+esc(x.nm)+'</b><br>'+(Date.now()-j.t>600000?'<small style="color:#f0b35a">⚠ '+evWhen(j.t)+' 기준 저장된 상태</small><br>':'')+(x.fast.n?evDesc(x.fast,'급속'):'')+(x.slow.n?(x.fast.n?'<br>':'')+evDesc(x.slow,'완속'):'')+(x.kw?' · '+x.kw+'kW':'')+'<br><small>'+esc(x.addr||'')+'</small>').addTo(LX);});});
   const k=LM.getZoom()>=11?evKey(LM.getCenter()):'';EVN=LM.getZoom()<11?'+':(EVW[k]&&!EVC[k])?null:EVP.length;}
+/* 캠핑장 (한국관광공사 고캠핑): 지도 가운데 20km, 약 5km 칸으로 기억 */
+const CPC={};let CPP=[],CPN=null;
+const campKey=c=>(Math.round(c.lat*20)/20).toFixed(2)+','+(Math.round(c.lng*20)/20).toFixed(2);
+function campFetch(l){const k=campKey(l);if(CPC[k])return Promise.resolve(CPC[k]);CPC[k]='wait';
+  return fetch(PROXY_URL+'?camp='+k).then(r=>r.json()).then(j=>{CPC[k]=j&&j.ok?j:{err:1,error:j&&j.error};return CPC[k];}).catch(()=>{CPC[k]={err:1};return CPC[k];});}
+function campLoad(click){if(!F.camp||!LM)return;if(LM.getZoom()<9){CPN='+';toolUI();if(click)toast('캠핑장은 지도를 조금 더 확대하면 보입니다.',2500);return;}
+  const k=campKey(LM.getCenter());if(CPC[k]&&CPC[k]!='wait'){drawMap();return;}CPN=null;toolUI();campFetch(LM.getCenter()).then(j=>{if(j.err&&click)toast('캠핑장 정보를 불러오지 못했습니다.'+(j.error?' '+esc(String(j.error).slice(0,40)):''),4000);drawMap();});}
+function campPop(x){return '<b>⛺ '+esc(x.n)+'</b><br><small>'+esc(x.k||'캠핑장')+(x.pet&&/가능/.test(x.pet)?' · 🐕 반려동물 '+esc(x.pet):'')+'</small>'+(x.intro?'<br>'+esc(x.intro):'')+'<br><small>'+esc(shortAd(x.a))+'</small>'+(x.f?'<br><small>'+esc(x.f.split(',').slice(0,5).join(' · '))+'</small>':'')+'<br>'+(x.tel?'<a href="tel:'+esc(x.tel)+'">전화</a> ':'')+(x.web?'<a href="'+esc(/^https?:/.test(x.web)?x.web:'https://'+x.web)+'" target="_blank" rel="noopener">예약·홈페이지</a>':'');}
+function drawCamp(){CPP=[];if(!F.camp)return;const seen=new Set();
+  Object.values(CPC).forEach(j=>{if(!j||!j.list)return;j.list.forEach(x=>{if(seen.has(x.id))return;seen.add(x.id);CPP.push(x);
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:'<div class="cpm" aria-hidden="true">⛺</div>',iconSize:[0,0]}),title:x.n,alt:x.n,keyboard:false}).bindPopup(campPop(x)).addTo(LX);});});
+  if(LM&&LM.getZoom()>=9){const k=campKey(LM.getCenter());CPN=CPC[k]=='wait'?null:CPP.length;}else CPN='+';}
+function campNear(l){const k=campKey(l),j=CPC[k];if(!j)return campFetch(l).then(()=>{if(openId&&openId!='__form'){try{renderSheet()}catch(e){}}})&&null;if(j=='wait'||!j.list)return j=='wait'?null:[];
+  return j.list.map(x=>[x,km(l.lat,l.lng,x.lat,x.lng)]).filter(x=>x[1]<=20).sort((a,b)=>a[1]-b[1]).slice(0,3);}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
 const TW={};let TWWAIT=false;
 function twLoad(){const base=query?PLACES:PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
@@ -841,6 +856,7 @@ function toolClick(k){
   if(k=='bath'&&F.bath)toast('♨️ 보이는 차박지 10km 안 씻을 곳을 표시합니다.',2500);
   if(k=='tonight'&&F.tonight){toast('🌙 오늘 밤 차박 가능하고 비·바람·추위가 덜한 곳만 보입니다.',3500);twLoad();}
   if(k=='ev'){if(F.ev)evLoad(true);else EVN=null;}
+  if(k=='camp'){if(F.camp)campLoad(true);}
   render();}
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>toolClick(b.dataset.tool)));
 /* 목록 보이기·숨기기 (휴대폰) */
@@ -856,7 +872,7 @@ let LM=null,LC=null,LX=null,fitKey='';
 function mapInit(){if(LM)return true;if(!window.L||!L.markerClusterGroup)return false;
   LM=L.map('lmap',{zoomControl:true,attributionControl:false,minZoom:6,maxZoom:18}).setView([33.38,126.55],10);
   L.control.attribution({position:'bottomleft',prefix:false}).addTo(LM);
-  let mvT=0;LM.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{if(F.ev)evLoad();else toolUI();},600);});
+  let mvT=0;LM.on('moveend',()=>{clearTimeout(mvT);mvT=setTimeout(()=>{if(F.camp)campLoad();if(F.ev)evLoad();else toolUI();},600);});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'<a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap 기여자">&copy; OSM</a>'}).addTo(LM);
   LC=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:45,disableClusteringAtZoom:13,iconCreateFunction:c=>L.divIcon({html:'<div class="mc">'+c.getChildCount()+'</div>',className:'',iconSize:[38,38]})}).addTo(LM);
   LX=L.layerGroup().addTo(LM);
@@ -877,7 +893,7 @@ function drawMap(){
   if(sl){const line=(l,c)=>{L.polyline([[sl.lat,sl.lng],[l.lat,l.lng]],{color:'#f08a24',weight:2,dashArray:'5 4',interactive:false}).addTo(LX);L.circleMarker([l.lat,l.lng],{radius:6,color:'#fff',weight:2,fillColor:c,fillOpacity:1,interactive:false}).addTo(LX);};
     nearT(sl,TOILET_KM).forEach(([t,l])=>line(l,'#0f6b6b'));nearB(sl).slice(0,2).forEach(([b,l])=>line(l,'#f08a24'));}
   BATHP=[];if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHP.push(l);const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
-  drawEv();
+  drawEv();drawCamp();
   if(F.fest)festList().forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
   if(openId=='__route'&&ROUTE.res)L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
   if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
@@ -930,9 +946,10 @@ function sheetHtml(s){
   const area=s.ad.split(' ').slice(0,2).join(' ');const see=SEE[s.gu]||[];
   {const e=EVD[s.id],nf=e&&e.fast?e.fast.length:0;h+='<details class="fold"'+(Store.ui('ev')=='0'?'':' open')+'><summary><span>전기차 충전소<small>'+(e&&e.fast?(nf?'급속 '+nf+'곳 · 가장 가까운 곳 '+fd(e.fast[0].d/1000):'급속 없음'):'')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+(l?evHtml(s):'<div class="row"><div class="s">위치를 불러오면 주변 충전소를 보여 드립니다.</div></div>')+'</details>';}
   if(l){loadFest(day,true);const fs=festNear(l);if(fs)h+='<details class="fold"'+(fs.length?' open':'')+'><summary><span>축제<small>'+(fs.length?'30km 안 '+fs.length+'곳 · '+(+day.slice(5,7))+'/'+(+day.slice(8))+' 기준':'30km 안 없음')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+(fs.length?fs.map(([f,k])=>'<div class="row"><div>🎉 <b>'+esc(f.t)+'</b></div><div class="d">'+fd(k)+'</div><div class="s">'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+(f.a?' · '+esc(shortAd(f.a)):'')+'</div><div class="s btns">'+navBtn(f.t,{lat:f.lat,lng:f.lng},f.a)+'</div></div>').join('')+'<p class="meta">한국관광공사 관광정보</p>':'<div class="row"><div class="s">이 날짜에 30km 안에서 열리는 축제가 없습니다.</div></div>')+'</details>';}
+  if(l){const cs=campNear(l);if(cs)h+='<details class="fold"><summary><span>가까운 캠핑장<small>'+(cs.length?'20km 안 '+cs.length+'곳':'20km 안 없음')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+(cs.length?cs.map(([x,k])=>'<div class="row"><div>⛺ <b>'+esc(x.n)+'</b> <span class="tag">'+esc(x.k||'캠핑장')+'</span></div><div class="d">'+fd(k)+'</div><div class="s">'+esc(shortAd(x.a))+(x.tel?' · '+esc(x.tel):'')+'</div><div class="s btns">'+navBtn(x.n,{lat:x.lat,lng:x.lng},x.a)+(x.web?'<a class="btn" href="'+esc(/^https?:/.test(x.web)?x.web:'https://'+x.web)+'" target="_blank" rel="noopener">예약</a>':'')+'</div></div>').join('')+'<p class="meta">차박이 어렵거나 날씨가 나쁠 때 대안 · 한국관광공사 고캠핑</p>':'<div class="row"><div class="s">20km 안에 등록된 캠핑장이 없습니다.</div></div>')+'</details>';}
   {const b=BLOG[s.id];h+='<details class="fold"><summary><span>최근 후기<small>'+(b&&b.total?'블로그 글 약 '+Number(b.total).toLocaleString()+'개':'')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+blogHtml(s)+'</details>';}
   h+='<details class="fold"><summary><span>근처 충전소 · 마트 · 관광지</span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns"><a class="btn" href="'+searchLink(area+' 전기차 급속충전소')+'"><i class="ti ti-charging-pile" aria-hidden="true"></i>충전소</a><a class="btn" href="'+searchLink(area+' 하나로마트')+'"><i class="ti ti-shopping-cart" aria-hidden="true"></i>하나로마트</a><a class="btn" href="'+searchLink(area+' 편의점')+'">편의점</a><a class="btn" href="'+searchLink(area+' 맛집')+'"><i class="ti ti-tools-kitchen-2" aria-hidden="true"></i>식당</a></div>'+(see.length?'<div class="btns">'+see.map(n=>'<a class="btn" href="'+searchLink((s.sido=='제주'?'제주 ':'')+n)+'">'+esc(n)+'</a>').join('')+'</div>':'')+'</details>';
-  h+='<details class="fold"><summary><span>내 기록 · 메모<small>'+(vs.length?vs.length+'회 다녀옴':'기록 없음')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns">'+vs.map(v=>'<button class="btn" data-delvisit="'+esc(v)+'" data-id="'+s.id+'" aria-label="'+esc(v)+' 기록 지우기">'+esc(v)+' <i class="ti ti-x" aria-hidden="true"></i></button>').join('')+'<button class="btn" data-addvisit="'+s.id+'"><i class="ti ti-plus" aria-hidden="true"></i>'+esc(day)+' 다녀옴</button></div><textarea id="memo" style="margin-top:10px" placeholder="주차 위치, 바닥 평탄, 소음, 다음에 챙길 것">'+esc(Store.memo(s.id))+'</textarea><div class="meta" id="saved">이 휴대폰에만 저장됩니다.</div></details>';
+  h+='<details class="fold"><summary><span>내 기록 · 메모<small>'+(vs.length?vs.length+'회 다녀옴':'기록 없음')+'</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary><div class="btns">'+vs.map(v=>'<button class="btn" data-delvisit="'+esc(v)+'" data-id="'+s.id+'" aria-label="'+esc(v)+' 기록 지우기">'+esc(v)+' <i class="ti ti-x" aria-hidden="true"></i></button>').join('')+'<button class="btn" data-addvisit="'+s.id+'"><i class="ti ti-plus" aria-hidden="true"></i>'+esc(day)+' 다녀옴</button></div><textarea id="memo" style="margin-top:10px" placeholder="주차 위치, 바닥 평탄, 소음, 다음에 챙길 것">'+esc(Store.memo(s.id))+'</textarea><div class="meta" id="saved">'+(AUTH?'로그인한 기기에 같이 저장됩니다.':'이 기기에만 저장됩니다.')+'</div></details>';
   h+='<p class="meta" style="margin-top:14px">'+esc(s.ad)+'</p></div>';
   return h;}
 function formHtml(){return '<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">차박지 제안하기</h2><div class="meta">보내 주신 곳은 확인한 뒤 목록에 올립니다.</div></div><button class="close" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="sbody"><div class="form" style="margin-top:0">'+
@@ -987,7 +1004,7 @@ function settings(){
   $('#navipick').innerHTML=Object.entries(NAVI).map(([k,v])=>'<button class="chip" data-setnavi="'+k+'" aria-pressed="'+(naviApp()==k)+'">'+v+'</button>').join('');
   $('#sidopick').innerHTML=['전국'].concat(SIDO_ORDER).map(s=>'<button class="chip" data-homesido="'+esc(s)+'" aria-pressed="'+((Store.ui('home')||'제주')==s)+'">'+esc(s)+'</button>').join('');
   acctBox();
-  const TN={route:'🧭 경로',fest:'🎉 축제',bath:'♨️ 씻을 곳',ev:'⚡ 충전소',tonight:'🌙 오늘 밤'};$('#toolpick').innerHTML=TOOLS.map(k=>'<button class="chip" data-tooltog="'+k+'" aria-pressed="'+!toolHidden().includes(k)+'">'+TN[k]+'</button>').join('');
+  const TN={route:'🧭 경로',fest:'🎉 축제',bath:'♨️ 씻을 곳',ev:'⚡ 충전소',camp:'⛺ 캠핑장',tonight:'🌙 오늘 밤'};$('#toolpick').innerHTML=TOOLS.map(k=>'<button class="chip" data-tooltog="'+k+'" aria-pressed="'+!toolHidden().includes(k)+'">'+TN[k]+'</button>').join('');
   $('#listpick').innerHTML=[['show','처음부터 보이기'],['hide','숨기기 (지도 크게)']].map(([k,v])=>'<button class="chip" data-listdef="'+k+'" aria-pressed="'+((Store.ui('list')||'show')==k)+'">'+v+'</button>').join('');
   $('#modepick').innerHTML=[['car','차 안에서만 (스텔스)'],['tent','텐트도 침 (도킹·루프탑)']].map(([k,v])=>'<button class="chip" data-setmode="'+k+'" aria-pressed="'+(mode()==k)+'">'+v+'</button>').join('');
   $('#themepick').innerHTML=[['dark','밤바다 (어둡게)'],['light','밝게'],['auto','휴대폰 설정 따름']].map(([k,v])=>'<button class="chip" data-settheme="'+k+'" aria-pressed="'+((Store.ui('theme')||'dark')==k)+'">'+v+'</button>').join('');
