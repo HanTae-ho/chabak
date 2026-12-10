@@ -161,6 +161,7 @@ details.fold summary{font-size:15px}
 .locbtn{z-index:600;position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .locbtn .ti{font-size:22px}
 .cf{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card2)}.cf .btns{margin-top:6px;align-items:center}.cfs b{font-weight:800;margin-left:6px}.cfs .o{color:#3ecf8e}.cfs .x{color:#ff6b6b}.cfs small{color:var(--sub);margin-left:6px}
+.newver{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:3000;border:0;border-radius:22px;background:var(--ac);color:#18201e;font-weight:800;font-size:14px;padding:10px 16px;display:flex;gap:6px;align-items:center;box-shadow:0 3px 14px rgba(0,0,0,.35);cursor:pointer}
 .pickui{position:absolute;inset:0;z-index:650;pointer-events:none}.pickx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;color:#ff5a5a;text-shadow:0 0 3px #000}.pickbar{pointer-events:auto;position:absolute;left:8px;right:8px;bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;box-shadow:0 2px 12px rgba(0,0,0,.35);font-size:14px;font-weight:700}
 .tools{position:absolute;right:10px;top:10px;z-index:600;display:flex;flex-direction:column;gap:8px}
 .tool{position:relative;width:52px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:4px 2px}
@@ -334,6 +335,7 @@ details.fold summary small{font-weight:400;color:var(--sub);font-size:13px;margi
 </style>
 <div class="scrim hide" id="scrim"></div>
 <aside class="sheet hide" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title"></aside>
+<button class="newver hide" id="newver" onclick="location.reload()"><i class="ti ti-refresh" aria-hidden="true"></i>새 판이 있습니다 · 눌러서 새로 고침</button>
 <div id="toast" role="status" aria-live="polite" class="toast hide"></div>
 
 <script>
@@ -551,10 +553,21 @@ window.__syncSoon=()=>{if(!AUTH||!PROXY_URL)return;clearTimeout(syncT);syncT=set
 async function api(body){const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();}
 async function pushSync(){if(!AUTH||syncing)return;syncing=true;try{const j=await api({sync:{tok:AUTH.tok,data:Store.raw()}});if(!j.ok&&j.relogin)logout(true);else if(j.ok){AUTH.at=Date.now();try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}acctBox();}}catch(e){}syncing=false;}
 async function pullSync(){if(!AUTH)return;try{const j=await api({sync:{tok:AUTH.tok}});if(j.ok){if(j.data)Store.mergeIn(j.data);else pushSync();render();}else if(j.relogin)logout(true);}catch(e){}}
-const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호(알아볼 수 없게 바꿔 저장), 닉네임<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버. 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
+const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호 또는 구글 계정 번호(알아볼 수 없게 바꿔 저장), 닉네임·이름<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버, 전달: Cloudflare(미국 등). 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
 function acctBox(){const b=$('#acct');if(!b)return;
-  if(AUTH)b.innerHTML='<h3><i class="ti ti-user-circle" aria-hidden="true"></i> 내 계정</h3><div class="acct"><span>'+ICO('user-circle')+' <b>'+esc(AUTH.name)+'</b>님 · 카카오</span><span class="meta">'+(AUTH.at?'기록 저장 '+new Date(AUTH.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기록 맞추는 중…')+'</span></div><p class="meta">하트·담기·방문·메모·일정이 로그인한 모든 기기에 같이 보입니다.</p><div class="btns"><button class="btn" data-logout>로그아웃</button><button class="btn" data-withdraw>탈퇴</button><button class="btn" data-privacy>개인정보 처리 안내</button></div>';
-  else b.innerHTML='<h3><i class="ti ti-login" aria-hidden="true"></i> 로그인</h3><p class="meta">로그인하면 기록이 폰·아이패드 어디서나 같게 보입니다. 로그인하지 않아도 모든 기능을 쓸 수 있습니다.</p>'+(CONSENT?PRIVACY+'<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>':'')+'<div class="btns"><button class="btn kakao" data-login>'+ICO('message-circle')+'카카오로 시작하기</button></div>';}
+  if(AUTH)b.innerHTML='<h3><i class="ti ti-user-circle" aria-hidden="true"></i> 내 계정</h3><div class="acct"><span>'+ICO('user-circle')+' <b>'+esc(AUTH.name)+'</b>님 · '+(AUTH.prov=='google'?'구글':'카카오')+'</span><span class="meta">'+(AUTH.at?'기록 저장 '+new Date(AUTH.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}):'기록 맞추는 중…')+'</span></div><p class="meta">하트·담기·방문·메모·일정이 로그인한 모든 기기에 같이 보입니다.</p><div class="btns"><button class="btn" data-logout>로그아웃</button><button class="btn" data-withdraw>탈퇴</button><button class="btn" data-privacy>개인정보 처리 안내</button></div>';
+  else b.innerHTML='<h3><i class="ti ti-login" aria-hidden="true"></i> 로그인</h3><p class="meta">로그인하면 기록이 폰·아이패드 어디서나 같게 보입니다. 로그인하지 않아도 모든 기능을 쓸 수 있습니다.</p>'+(CONSENT?PRIVACY+'<label class="meta" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="agree"> 위 내용에 동의합니다</label>':'')+'<div class="btns"><button class="btn kakao" data-login>'+ICO('message-circle')+'카카오로 시작하기</button>'+(GOOGLE_CLIENT_ID?(CONSENT?'<div id="gbtn"></div>':'<button class="btn" data-login>'+ICO('brand-google')+'구글로 시작하기</button>'):'')+'</div>';
+  if(!AUTH&&CONSENT&&GOOGLE_CLIENT_ID)gInit();}
+/* 구글 로그인 (Google Identity Services): 동의 체크 후 구글 버튼 → ID 토큰을 서버가 구글에 확인 */
+const GOOGLE_CLIENT_ID='';   // Google Cloud 콘솔에서 만든 웹 클라이언트 ID (정해지면 넣음)
+let gLoaded=false;
+function gInit(){const go=()=>{try{google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:gDone});const el=$('#gbtn');if(el)google.accounts.id.renderButton(el,{theme:'filled_black',text:'continue_with',shape:'pill',locale:'ko'});}catch(e){}};
+  if(window.google&&google.accounts)return go();if(gLoaded)return;gLoaded=true;const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=go;document.head.appendChild(sc);}
+async function gDone(res){if(!$('#agree')||!$('#agree').checked){toast('개인정보 처리 안내에 동의해 주십시오.');return;}
+  toast('로그인하는 중입니다…',8000);
+  try{const j=await api({glogin:{cred:res.credential}});if(!j.ok)throw new Error(j.error);AUTH={tok:j.tok,name:j.name,prov:'google'};localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH));
+    if(j.data)Store.mergeIn(j.data);await pushSync();render();acctBox();toast(j.name+'님, 반갑습니다. 기록을 맞췄습니다.',4000);}
+  catch(e){toast('로그인하지 못했습니다. '+esc(e.message||''),5000);}}
 async function startLogin(){if(!CONSENT){CONSENT=true;acctBox();return;}if(!$('#agree')||!$('#agree').checked){toast('개인정보 처리 안내에 동의해 주십시오.');return;}
   const st=Math.random().toString(36).slice(2)+Date.now().toString(36);try{sessionStorage.setItem('chabak.state',st)}catch(e){}
   try{const r=await fetch(PROXY_URL+'?loginurl=1&state='+st).then(r=>r.json());if(!r.ok)throw new Error(r.error);location.href=r.url;}catch(e){toast('로그인을 시작하지 못했습니다. '+esc(e.message||''),5000);}}
@@ -563,7 +576,7 @@ async function finishLogin(){const q=new URLSearchParams(location.search),code=q
   if(q.get('error')){toast('카카오 로그인을 취소했습니다.');return;}
   let ok=false;try{ok=st&&st===sessionStorage.getItem('chabak.state')}catch(e){}if(!ok){toast('로그인 요청이 맞지 않습니다. 다시 시도해 주십시오.');return;}
   toast('로그인하는 중입니다…',8000);
-  try{const j=await api({login:{code}});if(!j.ok)throw new Error(j.error);AUTH={tok:j.tok,name:j.name};localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH));
+  try{const j=await api({login:{code}});if(!j.ok)throw new Error(j.error);AUTH={tok:j.tok,name:j.name,prov:'kakao'};localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH));
     if(j.data)Store.mergeIn(j.data);await pushSync();render();acctBox();toast(j.name+'님, 반갑습니다. 기록을 맞췄습니다.',4000);}
   catch(e){toast('로그인하지 못했습니다. '+esc(e.message||''),6000);}}
 function logout(expired){AUTH=null;try{localStorage.removeItem(AUTH_KEY)}catch(e){}acctBox();toast(expired?'로그인이 풀렸습니다. 다시 로그인해 주십시오.':'로그아웃했습니다. 이 기기의 기록은 그대로 남아 있습니다.');}
@@ -646,6 +659,11 @@ function setFolder(id,f){const o=Object.assign({},Store.ui('fold')||{});if(f)o[i
 let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+/* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
+const BUILD='@@BUILD@@';let verAt=0;
+function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
+  fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
 function prefetchOffline(){const sds=new Set(PLACES.filter(p=>Store.inBucket(p.id)).map(p=>p.sido));PLACES.filter(p=>Store.inBucket(p.id)).forEach(pToilets);fetch('data/baths.json').catch(()=>{});
   toast('담은 곳 '+sds.size+'개 시도의 화장실·씻을 곳 자료를 휴대폰에 저장했습니다. 지도 그림은 한 번 본 곳만 저장됩니다.',5000);}
 

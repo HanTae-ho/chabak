@@ -37,6 +37,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, V)); return; }
   if (u.origin === location.origin) {
+    if (/version\.txt$/.test(u.pathname)) return;   // 새 판 확인은 늘 인터넷에서 (저장 안 함)
     if (/\/data\//.test(u.pathname) || /\.(png|webmanifest)$/.test(u.pathname)) { e.respondWith(staleWhileRevalidate(req, V)); return; }
     e.respondWith(networkFirst(req, V)); return;
   }
