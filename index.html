@@ -173,6 +173,7 @@ details.fold summary{font-size:15px}
 .lhead #listhide{margin-left:auto}
 .morebox{max-width:1100px;margin:0 auto;padding:4px 0 2px}
 .mn{margin-left:4px;min-width:18px;height:18px;border-radius:9px;background:var(--ac);color:#18201e;font-size:11px;font-weight:800;display:inline-grid;place-items:center;padding:0 4px}
+.rsm{font-size:12px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;transform:translate(-50%,-50%);background:#3b5bdb;color:#fff;font-weight:900;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}.rsm.z{background:#6b7280;font-size:11px}
 .cpm{font-size:15px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;transform:translate(-50%,-50%);background:#2e7d4f;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .evm{display:grid;place-items:center;transform:translate(-50%,-50%);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .evm.fast{width:30px;height:30px;border-radius:50%;background:#2f7bff;font-size:15px}
@@ -259,7 +260,7 @@ details.foot summary{cursor:pointer;min-height:44px;display:flex;align-items:cen
 <div class="sec"><h3><i class="ti ti-adjustments" aria-hidden="true"></i> 설정</h3><h4>차박 방식</h4><p class="meta">"차박 가능" 걸러 보기와 목록 표시가 이 방식에 맞춰집니다.</p><div class="btns" id="modepick"></div><h4>화면</h4><div class="btns" id="themepick"></div><h4>처음 보여 줄 지역</h4><div class="btns" id="sidopick"></div><h4>지도에 보일 버튼</h4><div class="btns" id="toolpick"></div><h4>지도 화면 목록 (휴대폰)</h4><div class="btns" id="listpick"></div><h4>길안내 앱</h4><p class="meta">길안내, 지도에서 보기, 근처 찾기 버튼이 이 앱으로 열립니다.</p><div class="btns" id="navipick"></div></div>
 <div class="sec"><h3><i class="ti ti-device-mobile" aria-hidden="true"></i> 앱</h3><h4>홈 화면에 바로가기</h4><div id="inst"></div><h4>오프라인</h4><p class="meta">홈 화면 앱은 한 번 본 화면과 자료를 휴대폰에 저장해, 신호가 없어도 열립니다.</p><div class="btns"><button class="btn" data-offline><i class="ti ti-download" aria-hidden="true"></i>담은 곳 자료 미리 저장</button></div></div>
 <details class="foot"><summary>자료 출처·안내</summary>
-<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 날씨: Open-Meteo.com (CC BY 4.0). 축제·캠핑장: 한국관광공사 관광정보·고캠핑. 경로: OSRM · OpenStreetMap. 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 화장실 위치는 도로명주소가 있으면 행정안전부 위치정보요약DB(2026-11, 건물 출입구 위치)를, 없으면 국토교통부 연속지적도(브이월드, 2026-11)의 같은 필지 중심을 썼으므로 실제 위치와 수십 m 다를 수 있습니다. 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
+<p>화장실: 제주특별자치도 제주시 공중화장실 자료(2025-12-31 기준)와 날씨: Open-Meteo.com (CC BY 4.0). 축제·캠핑장: 한국관광공사 관광정보·고캠핑. 휴게소·졸음쉼터: 한국도로공사. 경로: OSRM · OpenStreetMap. 행정안전부 전국 공중화장실 자료(2026-12-09 받음). 화장실 위치는 도로명주소가 있으면 행정안전부 위치정보요약DB(2026-11, 건물 출입구 위치)를, 없으면 국토교통부 연속지적도(브이월드, 2026-11)의 같은 필지 중심을 썼으므로 실제 위치와 수십 m 다를 수 있습니다. 위치가 없는 화장실은 주소 기준으로 차박지 안·같은 마을 화장실을 찾습니다. 씻을 곳: 행정안전부 생활_목욕장업 인허가 자료 중 영업 중인 곳(공공데이터포털, 2026-12-09 받음). 장소 위치는 열 때마다 카카오에서 실시간으로 조회하며 저장하지 않습니다. 차박지 설명은 직접 다녀와 확인한 내용입니다.</p>
 <p>거리는 직선거리입니다. 영업시간과 개방 여부는 바뀔 수 있으니 출발 전에 확인하십시오. 해수욕장 샤워장은 보통 여름 개장 기간에만 운영합니다. 일출·일몰은 계산값이라 몇 분 다를 수 있습니다. 해변·공영주차장에서는 취사·텐트 설치를 삼가고 쓰레기는 되가져가 주십시오.</p>
 <p>길안내는 위에서 고른 앱으로 열리며, 휴대폰에 그 앱이 있어야 합니다. 내 위치는 휴대폰 안에서 거리 계산에만 쓰고 어디에도 보내지 않습니다.</p>
 </details>
@@ -724,11 +725,18 @@ function wxHtml(s){const w=WX[s.id+'|'+day];if(!w||w=='wait')return w=='wait'?'<
    '<span class="rl '+(w.rain>=60?'m':'u')+'">'+ICO('umbrella')+' '+w.rain+'%</span></div>';}
 /* ===== 경로 따라 차박지 (OSRM 길 경로, 안 되면 직선) ===== */
 const ROUTE={a:'',b:'',res:null,line:null,wait:false};
+/* 고속도로 휴게소·졸음쉼터 (한국도로공사 표준데이터·편의시설, 제한 없이 이용 가능) — 경로를 찾을 때만 받음 */
+let REST=null;function loadRest(){if(REST)return Promise.resolve(REST);return fetch('data/rest.json').then(r=>r.json()).then(j=>REST=j.d||[]).catch(()=>REST=[]);}
+const RF={T:['🚻','화장실'],E:['⚡','전기차 충전'],S:['🚿','샤워실'],N:['🛏','수면실'],W:['🧺','세탁실'],P:['💊','약국'],'2':['🕐','24시간']};
+const restIcons=f=>[...f].filter(c=>RF[c]).map(c=>'<span title="'+RF[c][1]+'">'+RF[c][0]+'</span>').join('');
+function restPop(x){return '<b>'+(x[1]?'🅿 ':'🛣 ')+esc(x[0])+'</b><br><small>'+esc(x[4]||'')+(x[1]?' · 주차 '+esc(x[6]||'?')+'면':'')+'</small><br>'+[...x[5]].filter(c=>RF[c]).map(c=>RF[c][0]+' '+RF[c][1]).join(' · ')+(x[5].includes('S')||x[5].includes('N')?'<br><small>샤워·수면실은 화물차 운전자 우선일 수 있어 이용 전 확인</small>':'')+(x[5].includes('?')?'<br><small>편의시설 자료 없음</small>':'')+(x[1]?'<br><small>졸음쉼터는 잠깐 쉬는 곳입니다 (차박 불가)</small>':'<br><small>휴게소는 잠깐 쉬는 곳입니다 (장시간 주차·취사 자제)</small>')+(!x[1]&&x[6]?'<br><a href="tel:'+esc(x[6])+'">'+esc(x[6])+'</a>':'');}
 function routeHtml(){const opts=sel=>'<option value="">고르기</option><option value="me"'+(sel=='me'?' selected':'')+'>내 위치</option>'+SIDO_ORDER.map(sd=>'<optgroup label="'+esc(sd)+'">'+PLACES.filter(p=>p.sido==sd&&pLoc(p)).map(p=>'<option value="'+p.id+'"'+(sel==p.id?' selected':'')+'>'+esc(p.n)+'</option>').join('')+'</optgroup>').join('');
   let h='<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">'+ICO('route')+' 경로 따라 차박지</h2><div class="meta">길에서 5km 안 차박지를 가는 순서대로</div></div><button class="close" data-close aria-label="닫기">'+ICO('x')+'</button></div></div><div class="sbody">';
   h+='<div class="rt-in"><label>출발<select class="inp" id="rt-a">'+opts(ROUTE.a)+'</select></label><label>도착<select class="inp" id="rt-b">'+opts(ROUTE.b)+'</select></label><button class="btn p" data-rtgo>'+ICO('search')+'찾기</button></div>';
   if(ROUTE.wait)h+='<p class="meta">경로를 찾는 중…</p>';
-  if(ROUTE.res){const r=ROUTE.res;h+='<p class="meta">'+(r.road?'길 거리 약 '+Math.round(r.km)+'km':'직선 기준 (길 경로를 못 받음)')+' · 차박지 '+r.list.length+'곳</p>'+r.list.map(x=>'<button class="item" data-open="'+x.p.id+'"><b>'+esc(x.p.n)+'</b><span class="r">'+Math.round(x.at)+'km 지점</span><small>'+[rl(mode(),sleepRule(x.p),1),esc(x.p.sido+' '+x.p.gu),'길에서 '+fd(x.off)].join(' · ')+'</small></button>').join('');}
+  if(ROUTE.res){const r=ROUTE.res;h+='<p class="meta">'+(r.road?'길 거리 약 '+Math.round(r.km)+'km':'직선 기준 (길 경로를 못 받음)')+' · 차박지 '+r.list.length+'곳</p>'+r.list.map(x=>'<button class="item" data-open="'+x.p.id+'"><b>'+esc(x.p.n)+'</b><span class="r">'+Math.round(x.at)+'km 지점</span><small>'+[rl(mode(),sleepRule(x.p),1),esc(x.p.sido+' '+x.p.gu),'길에서 '+fd(x.off)].join(' · ')+'</small></button>').join('');
+    const rs=(r.rest||[]).filter(x=>!x.r[1]),zs=(r.rest||[]).filter(x=>x.r[1]);
+    if(r.road&&(rs.length||zs.length))h+='<details class="fold" open><summary><span>길 위 휴게소<small>'+rs.length+'곳 · 🚿 샤워 '+rs.filter(x=>x.r[5].includes('S')).length+'곳</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+rs.map(x=>'<div class="row"><div>🛣 <b>'+esc(x.r[0])+'</b> '+restIcons(x.r[5])+'</div><div class="d">'+Math.round(x.at)+'km</div><div class="s">'+esc(x.r[4])+(x.r[5].includes('?')?' · 편의시설 자료 없음':'')+'</div><div class="s btns">'+navBtn(x.r[0]+' 휴게소',{lat:x.r[2],lng:x.r[3]},'')+'</div></div>').join('')+'<p class="meta">괄호 안은 가는 방향입니다. 샤워·수면실은 화물차 운전자 우선일 수 있어 이용 전 확인하십시오. 휴게소·졸음쉼터는 잠깐 쉬는 곳이며 차박지가 아닙니다.</p></details>'+(zs.length?'<details class="fold"><summary><span>길 위 졸음쉼터<small>'+zs.length+'곳</small></span><i class="ti ti-chevron-down" aria-hidden="true"></i></summary>'+zs.map(x=>'<div class="row"><div>🅿 <b>'+esc(x.r[0])+'</b> '+restIcons(x.r[5])+'</div><div class="d">'+Math.round(x.at)+'km</div><div class="s">'+esc(x.r[4])+' · 주차 '+esc(x.r[6]||'?')+'면</div></div>').join('')+'</details>':'');}
   return h+'</div>';}
 function locOf(v){if(v=='me')return me;const p=P(v);return p&&pLoc(p);}
 async function findRoute(){ROUTE.a=$('#rt-a').value;ROUTE.b=$('#rt-b').value;const A=locOf(ROUTE.a),Bq=locOf(ROUTE.b);
@@ -739,9 +747,12 @@ async function findRoute(){ROUTE.a=$('#rt-a').value;ROUTE.b=$('#rt-b').value;con
   if(!pts){pts=[];for(let i=0;i<=40;i++)pts.push({lat:A.lat+(Bq.lat-A.lat)*i/40,lng:A.lng+(Bq.lng-A.lng)*i/40});km=km||0;}
   const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+km_(pts[i-1],pts[i]));if(!road)km=cum[cum.length-1];
   const list=[];PLACES.forEach(p=>{const l=pLoc(p);if(!l)return;let best=1e9,bi=0;for(let i=0;i<pts.length;i+=1){const d=km_(l,pts[i]);if(d<best){best=d;bi=i;}}if(best<=5&&p.id!=ROUTE.a&&p.id!=ROUTE.b)list.push({p,off:best,at:cum[bi]*(road?km/cum[cum.length-1]:1)});});
-  list.sort((x,y)=>x.at-y.at);ROUTE.res={road,km,list,pts};ROUTE.wait=false;renderSheet();drawRoute();}
+  list.sort((x,y)=>x.at-y.at);
+  const rest=[];if(road){const RD=await loadRest();RD.forEach(r=>{const l={lat:r[2],lng:r[3]};let best=1e9,bi=0;for(let i=0;i<pts.length;i++){const d=km_(l,pts[i]);if(d<best){best=d;bi=i;}}if(best<=1.2)rest.push({r,off:best,at:cum[bi]*(km/cum[cum.length-1])});});rest.sort((x,y)=>x.at-y.at);}
+  ROUTE.res={road,km,list,pts,rest};ROUTE.wait=false;renderSheet();drawRoute();}
 const km_=(a,b)=>km(a.lat,a.lng,b.lat,b.lng);
 function drawRoute(){try{toolUI();if(!ROUTE.res||!LM)return;L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
+  (ROUTE.res.rest||[]).forEach(x=>L.marker([x.r[2],x.r[3]],{icon:L.divIcon({className:'',html:'<div class="rsm'+(x.r[1]?' z':'')+'" aria-hidden="true">'+(x.r[1]?'P':'🛣')+'</div>',iconSize:[0,0]}),title:x.r[0],alt:x.r[0],keyboard:false}).bindPopup(restPop(x.r)).addTo(LX));
   LM.fitBounds(L.latLngBounds(ROUTE.res.pts.map(q=>[q.lat,q.lng])),{padding:[30,30]});}catch(e){}}
 /* ===== 담은 곳 폴더 ===== */
 const folderOf=id=>(Store.ui('fold')||{})[id]||'';
@@ -750,7 +761,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261210124022';let verAt=0;
+const BUILD='20261210125342';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -967,7 +978,8 @@ function drawMap(){
   BATHP=[];if(F.bath){const seen=new Set();vis.forEach(p=>nearB(pLoc(p)).forEach(([b,l])=>{const k=l.lat.toFixed(4)+','+l.lng.toFixed(4);if(seen.has(k))return;seen.add(k);BATHP.push(l);const mk=L.marker([l.lat,l.lng],{icon:L.divIcon({className:'',html:'<div class="fmk bmk" aria-hidden="true">♨️</div>',iconSize:[0,0]}),title:b[0],alt:b[0],keyboard:false});mk.bindPopup('<b>'+esc(b[0])+'</b><br><small>'+esc(shortAd(b[4]||''))+'</small>');mk.addTo(LX);}));}
   drawEv();drawCamp();
   if(F.fest)festList().forEach(f=>{const mk=L.marker([f.lat,f.lng],{icon:L.divIcon({className:'',html:'<div class="fmk" aria-hidden="true">🎉</div>',iconSize:[0,0]}),title:f.t,alt:f.t,keyboard:false});mk.bindPopup('<b>'+esc(f.t)+'</b><br>'+esc(f.s.slice(4,6)+'/'+f.s.slice(6)+' ~ '+f.e.slice(4,6)+'/'+f.e.slice(6))+'<br><small>'+esc(f.a||'')+'</small>');mk.addTo(LX);});
-  if(openId=='__route'&&ROUTE.res)L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
+  if(openId=='__route'&&ROUTE.res){L.polyline(ROUTE.res.pts.map(q=>[q.lat,q.lng]),{color:'#f0b35a',weight:4,opacity:.85,interactive:false}).addTo(LX);
+    (ROUTE.res.rest||[]).forEach(x=>L.marker([x.r[2],x.r[3]],{icon:L.divIcon({className:'',html:'<div class="rsm'+(x.r[1]?' z':'')+'" aria-hidden="true">'+(x.r[1]?'P':'🛣')+'</div>',iconSize:[0,0]}),title:x.r[0],alt:x.r[0],keyboard:false}).bindPopup(restPop(x.r)).addTo(LX));}
   if(me)L.marker([me.lat,me.lng],{icon:L.divIcon({className:'',html:'<div class="meDot"></div>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(LX);
   mapMsg(vis.length?'':(locState=='loading'?'위치를 불러오는 중…':locState=='ok'?'조건에 맞는 차박지가 없습니다.':'위치 조회가 연결되면 차박지가 표시됩니다.'));
   if(F.tonight&&TWWAIT&&!vis.length)mapMsg('오늘 밤 날씨를 확인하는 중…');
