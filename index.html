@@ -549,13 +549,27 @@ function villageToilets(s,l){const a1=parseAd(s.ad),a2=parseAd(l&&l.addr);const 
   const dk=r=>{const x=l&&rLoc(r);return x?km(l.lat,l.lng,x.lat,x.lng):99};
   const f=a=>a.filter(r=>!known.has(r[0])).sort((x,y)=>dk(x)-dk(y)).slice(0,6);
   const out={state:'ok',site:f(site),town:f(town),where:ri||emd};vFetch(out.site.concat(out.town));return out;}
+/* 브이월드를 휴대폰에서 직접 부르기 (브이월드는 해외·클라우드 서버 접속을 막아 서버 경유가 불안정함). 키는 서버에서 받아 7일 기억 (등록 주소에서만 작동하는 키) */
+let VWK=null;try{const o=JSON.parse(localStorage.getItem('chabak.vwk')||'null');if(o&&Date.now()-o.t<7*864e5)VWK=o;}catch(e){}
+async function vwKey(){if(VWK)return VWK;const j=await fetch(PROXY_URL+'?vwkey=1').then(r=>r.json());if(!j.ok)throw new Error('no key');VWK={key:j.key,domain:j.domain||location.origin+'/',t:Date.now()};try{localStorage.setItem('chabak.vwk',JSON.stringify(VWK))}catch(e){}return VWK;}
+let vwN=0;
+async function vwCall(type,params){const k=await vwKey();const cb='__vw'+(++vwN)+Date.now().toString(36);
+  const q=new URLSearchParams(Object.assign({},params,{key:k.key,domain:k.domain,format:'json',errorformat:'json',callback:cb}));
+  return new Promise((res,rej)=>{const sc=document.createElement('script');let done=false;const end=()=>{done=true;delete window[cb];sc.remove();};
+    window[cb]=d=>{end();const r=d&&d.response;if(r&&r.status=='ERROR'&&r.error&&/KEY/.test(r.error.code||'')){VWK=null;try{localStorage.removeItem('chabak.vwk')}catch(e){}}res(r);};
+    sc.onerror=()=>{if(!done){end();rej(new Error('vworld'));}};setTimeout(()=>{if(!done){end();rej(new Error('timeout'));}},7000);
+    sc.src='https://api.vworld.kr/req/'+type+'?'+q.toString();document.head.appendChild(sc);});}
 /* 위치 없는 화장실: 차박지를 열 때 그 화장실 주소만 브이월드로 실시간 조회 (이 화면을 보는 동안만 기억, 저장 안 함) */
 const VLOC={},VWAIT=new Set();
 const rLoc=r=>(r.length>8&&r[7])?{lat:r[7],lng:r[8]}:(VLOC[r[4]||r[5]]||null);
 function vFetch(rows){if(!PROXY_URL)return;const Q={};rows.forEach(r=>{if(r.length>8&&r[7])return;const a=r[4]||r[5];if(a&&!(a in VLOC)&&!VWAIT.has(a))Q[a]=a.includes(r[1])?a:r[1]+' '+a;});
   const ad=Object.keys(Q).slice(0,30);if(!ad.length)return;ad.forEach(a=>VWAIT.add(a));
-  fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({vq:ad.map(a=>Q[a])})}).then(r=>r.json())
-    .then(j=>{ad.forEach((a,i)=>{VLOC[a]=(j.ok&&j.results&&j.results[i])||0;});}).catch(()=>{ad.forEach(a=>{VLOC[a]=0})})
+  const one=async t=>{const clean=t.replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim();const road=/(로|길)\s*(지하)?\s*\d/.test(clean);
+    for(const ty of road?['road','parcel']:['parcel','road']){const r=await vwCall('address',{service:'address',request:'getcoord',version:'2.0',crs:'epsg:4326',refine:'true',simple:'true',type:ty,address:clean});
+      if(r&&r.status=='OK'&&r.result&&r.result.point)return {lat:+r.result.point.y,lng:+r.result.point.x};}return 0;};
+  Promise.all(ad.map(a=>one(Q[a]))).then(rs=>{ad.forEach((a,i)=>{VLOC[a]=rs[i]||0;});})
+    .catch(()=>fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({vq:ad.map(a=>Q[a])})}).then(r=>r.json())   // 직접이 안 되면 서버로
+      .then(j=>{ad.forEach((a,i)=>{VLOC[a]=(j.ok&&j.results&&j.results[i])||0;});}).catch(()=>{ad.forEach(a=>{VLOC[a]=0})}))
     .then(()=>{ad.forEach(a=>VWAIT.delete(a));if(openId&&openId!='__form'){try{renderSheet()}catch(e){}}});}
 function vRow(r,tag,l){const ad=r[4]||r[5],rl=rLoc(r),k=(l&&rl)?km(l.lat,l.lng,rl.lat,rl.lng):null;return '<div class="row"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i> <b>'+esc(r[0])+'</b> <span class="tag">'+tag+'</span></div><div class="d">'+(k!=null?fd(k):'')+'</div><div class="s">'+[hrs(r[6]),esc(shortAd(ad))].filter(Boolean).join(' · ')+'</div><div class="s btns">'+navBtn(r[0],rLoc(r),ad)+'</div></div>';}
 
@@ -595,8 +609,11 @@ function rulesHtml(s,extra){const any=s.car||s.tent||s.fire||s.rchk;
   return '<div class="rules">'+rl('car',s.car,1)+rl('tent',s.tent,1)+rl('fire',s.fire,1)+['sig','flat','quiet'].filter(k=>s[k]).map(k=>rl(k,s[k],1)).join('')+(any?stampHtml(s):'<span class="stamp nd">미확인</span>')+(extra||'')+'</div>'+(s.rnote?'<div class="rnote">'+esc(s.rnote)+'</div>':'');}
 /* 산림 확인: 100m 안 임야 (브이월드 실시간, 저장 안 함) */
 const FOR={};
+async function forestDirect(l){const r=await vwCall('data',{service:'data',request:'GetFeature',version:'2.0',crs:'EPSG:4326',size:'100',page:'1',geometry:'false',attribute:'true',data:'LP_PA_CBND_BUBUN',geomFilter:'POINT('+l.lng+' '+l.lat+')',buffer:'100'});
+  if(r&&r.status=='NOT_FOUND')return {ok:true,near:false,n:0};if(!r||r.status!='OK')throw new Error('vworld');
+  const fs=(r.result&&r.result.featureCollection&&r.result.featureCollection.features)||[],n=fs.filter(f=>/임$/.test(String((f.properties||{}).jibun||'').trim())).length;return {ok:true,near:n>0,n,all:fs.length};}
 function forestCheck(s,l){if(!l||!PROXY_URL||s.id in FOR)return;FOR[s.id]='wait';
-  fetch(PROXY_URL+'?forest='+l.lat.toFixed(5)+','+l.lng.toFixed(5)).then(r=>r.json()).then(j=>{FOR[s.id]=j&&j.ok?j:null}).catch(()=>{FOR[s.id]=null}).then(()=>{if(openId==s.id){try{renderSheet()}catch(e){}}});}
+  forestDirect(l).catch(()=>fetch(PROXY_URL+'?forest='+l.lat.toFixed(5)+','+l.lng.toFixed(5)).then(r=>r.json())).then(j=>{FOR[s.id]=j&&j.ok?j:null}).catch(()=>{FOR[s.id]=null}).then(()=>{if(openId==s.id){try{renderSheet()}catch(e){}}});}
 function forestHtml(s){const f=FOR[s.id];if(!f||f=='wait'||!f.near||s.fire=='○')return '';
   return '<span class="rl m" title="100m 안에 산림(임야)이 있습니다. 불 사용에 주의하십시오."><i class="ti ti-trees" aria-hidden="true"></i>산림 · 불 주의</span>';}
 /* 짧게: 시간 · 주소 (시도 빼기) */
@@ -732,7 +749,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261210091914';let verAt=0;
+const BUILD='20261210093548';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
