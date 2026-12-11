@@ -442,24 +442,63 @@ const kSearch=q=>'https://map.kakao.com/link/search/'+encodeURIComponent(q);
 const kMap=(n,la,lo)=>'https://map.kakao.com/link/map/'+encodeURIComponent(n)+','+la+','+lo;
 let day=today();
 
+/* 기록 합치기 (앱과 서버가 같은 규칙): 항목마다 마지막으로 바꾼 시각(t)이 늦은 쪽을 따름. 지운 것도 시각을 남겨 다시 살아나지 않게 함.
+   시각이 없는 옛 기록끼리는 둘 다 남김(합집합). a가 같은 시각일 때 우선. */
+function mergeRec(a, b) {
+  a = a || {}; b = b || {};
+  var ta = a.t || {}, tb = b.t || {}, out = { v: 1, hearts: {}, bucket: {}, visits: {}, memo: {}, trip: [], ui: {}, t: {} };
+  var now = Date.now(), OLD = 120 * 864e5, k, x;
+  for (k in ta) out.t[k] = ta[k];
+  for (k in tb) if (!(k in out.t) || tb[k] > out.t[k]) out.t[k] = tb[k];
+  function pick(sec, pre, isSet) {
+    var A = a[sec] || {}, B = b[sec] || {}, keys = {}, i;
+    for (x in A) keys[x] = 1; for (x in B) keys[x] = 1;
+    for (x in out.t) if (x.indexOf(pre) === 0) keys[x.slice(pre.length)] = 1;
+    for (x in keys) {
+      var t1 = ta[pre + x] || 0, t2 = tb[pre + x] || 0, has1 = x in A, has2 = x in B, v;
+      if (t1 > t2) v = has1 ? A[x] : undefined;
+      else if (t2 > t1) v = has2 ? B[x] : undefined;
+      else if (has1 && has2 && isSet) { v = (A[x] || []).slice(); for (i = 0; i < (B[x] || []).length; i++) if (v.indexOf(B[x][i]) < 0) v.push(B[x][i]); v.sort(); }
+      else v = has1 ? A[x] : has2 ? B[x] : undefined;
+      if (v !== undefined && !(isSet && !v.length)) out[sec][x] = v;
+    }
+  }
+  pick('hearts', 'h:'); pick('bucket', 'b:'); pick('memo', 'm:'); pick('visits', 'v:', true);
+  var TA = {}, TB = {}, dates = {}, i;
+  for (i = 0; i < (a.trip || []).length; i++) { TA[a.trip[i].date] = a.trip[i]; dates[a.trip[i].date] = 1; }
+  for (i = 0; i < (b.trip || []).length; i++) { TB[b.trip[i].date] = b.trip[i]; dates[b.trip[i].date] = 1; }
+  for (x in out.t) if (x.indexOf('r:') === 0) dates[x.slice(2)] = 1;
+  for (x in dates) {
+    var s1 = ta['r:' + x] || 0, s2 = tb['r:' + x] || 0, w;
+    if (s1 > s2) w = TA[x]; else if (s2 > s1) w = TB[x]; else w = TA[x] || TB[x];
+    if (w) out.trip.push(w);
+  }
+  var ua = a.ui || {}, ub = b.ui || {};
+  for (x in ub) out.ui[x] = ub[x]; for (x in ua) out.ui[x] = ua[x];
+  for (k in out.t) {   // 오래된 '지움' 표시는 정리
+    var sec = { h: 'hearts', b: 'bucket', m: 'memo', v: 'visits' }[k.charAt(0)], id = k.slice(2);
+    var gone = k.charAt(0) === 'r' ? !out.trip.some(function (q) { return q.date === id; }) : sec ? !(id in out[sec]) : false;
+    if (gone && now - out.t[k] > OLD) delete out.t[k];
+  }
+  return out;
+}
 /* ===== 개인 기록 저장 (이 부분만 바꾸면 나중에 서버 저장으로 옮길 수 있음) ===== */
 const Store=(()=>{const KEY='chabak.v1';let d;
-  const blank=()=>({v:1,hearts:{},bucket:{},visits:{},memo:{},trip:[],ui:{}});
+  const blank=()=>({v:1,hearts:{},bucket:{},visits:{},memo:{},trip:[],ui:{},t:{}});
   try{d=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){d=blank()}
-  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}try{if(window.__syncSoon)window.__syncSoon()}catch(e){}};
-  const merge=o=>{o=o||{};Object.assign(d.hearts,o.hearts||{});Object.assign(d.bucket,o.bucket||{});Object.assign(d.memo,o.memo||{});d.ui=Object.assign({},o.ui||{},d.ui);
-      for(const [k,a] of Object.entries(o.visits||{})){d.visits[k]=[...new Set([...(d.visits[k]||[]),...a])].sort();}
-      for(const t of (o.trip||[])){if(!d.trip.some(x=>x.date===t.date))d.trip.push(t);}};
+  const save=quiet=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}if(!quiet)try{if(window.__syncSoon)window.__syncSoon()}catch(e){}};
+  const mark=k=>{if(!d.t)d.t={};d.t[k]=Date.now();};   // 바꾼 시각 (기기 사이 합칠 때 늦은 쪽을 따름)
+  const merge=o=>{const m=mergeRec(d,o);Object.keys(m).forEach(k=>{d[k]=m[k]});};
   return {
-    heart:id=>d.hearts[id]||0, setHeart(id,n){if(n)d.hearts[id]=n;else delete d.hearts[id];save()},
-    inBucket:id=>!!d.bucket[id], toggleBucket(id){if(d.bucket[id])delete d.bucket[id];else d.bucket[id]=today();save();return !!d.bucket[id]},
-    visits:id=>d.visits[id]||[], addVisit(id,v){const a=d.visits[id]||[];if(!a.includes(v))a.push(v);a.sort();d.visits[id]=a;save()},
-    delVisit(id,v){d.visits[id]=(d.visits[id]||[]).filter(x=>x!==v);if(!d.visits[id].length)delete d.visits[id];save()},
-    memo:id=>d.memo[id]||'', setMemo(id,t){if(t)d.memo[id]=t;else delete d.memo[id];save()},
-    trip:()=>d.trip.slice().sort((a,b)=>a.date<b.date?-1:1), addTrip(o){d.trip=d.trip.filter(x=>x.date!==o.date);d.trip.push(o);save()}, delTrip(date){d.trip=d.trip.filter(x=>x.date!==date);save()},
+    heart:id=>d.hearts[id]||0, setHeart(id,n){if(n)d.hearts[id]=n;else delete d.hearts[id];mark('h:'+id);save()},
+    inBucket:id=>!!d.bucket[id], toggleBucket(id){if(d.bucket[id])delete d.bucket[id];else d.bucket[id]=today();mark('b:'+id);save();return !!d.bucket[id]},
+    visits:id=>d.visits[id]||[], addVisit(id,v){const a=d.visits[id]||[];if(!a.includes(v))a.push(v);a.sort();d.visits[id]=a;mark('v:'+id);save()},
+    delVisit(id,v){d.visits[id]=(d.visits[id]||[]).filter(x=>x!==v);if(!d.visits[id].length)delete d.visits[id];mark('v:'+id);save()},
+    memo:id=>d.memo[id]||'', setMemo(id,t){if(t)d.memo[id]=t;else delete d.memo[id];mark('m:'+id);save()},
+    trip:()=>d.trip.slice().sort((a,b)=>a.date<b.date?-1:1), addTrip(o){d.trip=d.trip.filter(x=>x.date!==o.date);d.trip.push(o);mark('r:'+o.date);save()}, delTrip(date){d.trip=d.trip.filter(x=>x.date!==date);mark('r:'+date);save()},
     ui:(k,v)=>{if(v===undefined)return d.ui[k];d.ui[k]=v;save()},
     counts:()=>({bucket:Object.keys(d.bucket).length,rated:Object.keys(d.hearts).length,visited:new Set([...Object.keys(d.visits),...Object.keys(d.hearts)]).size}),
-    raw:()=>JSON.parse(JSON.stringify(d)), mergeIn(o){merge(o);save();},
+    raw:()=>JSON.parse(JSON.stringify(d)), mergeIn(o){const b=JSON.stringify(d);merge(o);const ch=JSON.stringify(d)!==b;save(true);return ch;},
     exportCode:()=>'CHABAK1:'+btoa(unescape(encodeURIComponent(JSON.stringify(d)))),
     importCode(code){const s=String(code).trim();if(!s.startsWith('CHABAK1:'))throw new Error('형식');const o=JSON.parse(decodeURIComponent(escape(atob(s.slice(8)))));
       Object.assign(d.hearts,o.hearts||{});Object.assign(d.bucket,o.bucket||{});Object.assign(d.memo,o.memo||{});
@@ -476,7 +515,9 @@ let sido=Store.ui('home')||'제주',gu='전체',query='',sortBy='base',me=null,v
 /* ===== 차박지 목록 (구글 시트에서 '승인'된 것만, 못 받으면 파일 안 목록) ===== */
 const LIST_KEY='chabak.places';
 /* 이름이 주소인 노지: 마지막 주소만 보여 줌 (원래 이름은 n0) */
-function shortName(p){if(p.n0||p.nj)return;const n=String(p.n).trim();if(/^\S+(?:로|길|리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?$/.test(n)){p.nj=1;return;}if(!/(^|\s)\S+(특별자치도|도|시|군|구|읍|면)\s/.test(n))return;
+const GENERIC=/^(무료|공영|노외|임시)?\s*(공영)?(주차장|화장실|공중화장실|공터|쉼터|노지|캠핑장|야영장|선착장|방파제|정류장|휴게소|전망대)$/;
+function shortName(p){if(p.n0||p.nj)return;const n=String(p.n).trim();
+  if(GENERIC.test(n)&&p.ad){const a=String(p.ad).trim(),m=a.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|읍|면))$/);if(m){p.n0=n;p.n=m[1]+' '+n;}return;}   // 「주차장」만 있으면 「오석리 513 주차장」if(/^\S+(?:로|길|리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?$/.test(n)){p.nj=1;return;}if(!/(^|\s)\S+(특별자치도|도|시|군|구|읍|면)\s/.test(n))return;
   const m=n.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||n.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/);
   if(m&&m[1].length<n.length){p.n0=n;p.n=m[1];p.nj=1;}}
 function applyPlaces(a){if(!Array.isArray(a)||!a.length)return false;
@@ -506,16 +547,19 @@ async function loadLoc(){   // 지금 고른 지역 먼저, 100개씩 나눠 동
   await Promise.all(parts.map(async part=>{
     try{const one=async()=>{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({qs:part})});const j=await r.json();if(!j.ok||!j.results)throw new Error(j.error||'조회 실패');return j;};
       let j;try{j=await one();}catch(e1){await new Promise(z=>setTimeout(z,1500));j=await one();}   // 한 번 실패하면 1.5초 뒤 다시
-      j.results.forEach((x,i)=>{const q=part[i];LOC[q]=(x&&(!x.src||sidoOk(SQ[q],x)))?x:0;});okAny=true;}
+      j.results.forEach((x,i)=>{const q=part[i];LOC[q]=(x&&sidoOk(SQ[q],x))?x:0;});okAny=true;}   // 다른 시도로 찾아지면 버림 → 아래에서 주소로 다시
     catch(e){errAny=true;}
     finally{part.forEach(q=>LOCW.delete(q));}
     if(okAny){locState='ok';locMsg='';}render();}));
-  if(!okAny&&errAny){locState='err';locMsg='장소 위치를 불러오지 못했습니다. 인터넷 연결을 확인하십시오.';render();}}
+  if(!okAny&&errAny){locState='err';locMsg='장소 위치를 불러오지 못했습니다. 인터넷 연결을 확인하십시오.';render();}
+  const alt=[...new Set(PLACES.filter(p=>LOC[p.q]===0&&p.ad&&!p.lat).map(p=>{SQ['@'+p.ad]=p.sido;return '@'+p.ad;}))].filter(q=>!(q in LOC));
+  if(alt.length)try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({qs:alt})});const j=await r.json();
+    if(j.ok&&j.results){j.results.forEach((x,i)=>{LOC[alt[i]]=(x&&sidoOk(SQ[alt[i]],x))?x:0;});render();}}catch(e){}}
 /* 카카오가 못 찾아 브이월드로 찾은 곳은 같은 시도일 때만 씀 (엉뚱한 곳 방지) */
 const SIDO_RE={'서울':/서울/,'부산':/부산/,'대구':/대구/,'인천':/인천/,'대전':/대전/,'울산':/울산/,'세종':/세종/,'경기':/경기/,'강원':/강원/,'충북':/충청북|충북/,'충남':/충청남|충남/,'전북':/전라북|전북/,'전남·광주':/전라남|전남|광주/,'경북':/경상북|경북/,'경남':/경상남|경남/,'제주':/제주/};
 const SIDO_BOX={"서울":[37.39,126.75,37.74,127.22],"부산":[34.96,128.77,35.42,129.33],"대구":[35.59,128.32,36.35,128.9],"인천":[37.04,124.6,38.02,126.82],"대전":[36.18,127.22,36.52,127.55],"울산":[35.29,129.02,35.72,129.51],"세종":[36.37,127.1,36.78,127.44],"경기":[36.89,126.51,38.23,127.78],"강원":[37.04,127.44,38.63,129.39],"충북":[35.97,127.27,37.24,128.66],"충남":[35.96,126.08,37.1,127.62],"전북":[35.29,126.36,36.18,127.9],"전남·광주":[34.01,125.96,35.46,127.84],"경북":[35.54,127.86,37.58,130.96],"경남":[34.58,127.57,35.92,129.23],"제주":[33.07,126.11,34.06,127.02]};
 function sidoOk(sd,x){const re=SIDO_RE[sd],b=SIDO_BOX[sd];if(!re)return true;if(re.test((x.addr||'')+' '+(x.name||'')))return true;return !!(b&&x.lat>=b[0]&&x.lng>=b[1]&&x.lat<=b[2]&&x.lng<=b[3]);}
-const pLoc=p=>(p.lat&&p.lng)?{lat:p.lat,lng:p.lng,mine:1}:(LOC[p.q]||null);   // 직접 정한 좌표가 있으면 그것을 씀
+const pLoc=p=>(p.lat&&p.lng)?{lat:p.lat,lng:p.lng,mine:1}:(LOC[p.q]||(p.ad&&LOC['@'+p.ad])||null);   // 검색어가 엉뚱하면 주소로 찾은 위치   // 직접 정한 좌표가 있으면 그것을 씀
 const bLoc=b=>LOC[b[3]]||null;
 const tLoc=t=>t[4]==1?{lat:t[1],lng:t[2]}:(LOC[t[5]]||null);
 const TOILET_KM=1,BATH_KM=10;   // 화장실은 걸어서, 씻을 곳은 차로 갈 만한 거리
@@ -652,8 +696,11 @@ const AUTH_KEY='chabak.auth';let AUTH=null;try{AUTH=JSON.parse(localStorage.getI
 let syncT=null,syncing=false,CONSENT=false;
 window.__syncSoon=()=>{if(!AUTH||!PROXY_URL)return;clearTimeout(syncT);syncT=setTimeout(pushSync,2500);};
 async function api(body){const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();}
-async function pushSync(){if(!AUTH||syncing)return;syncing=true;try{const j=await api({sync:{tok:AUTH.tok,data:Store.raw()}});if(!j.ok&&j.relogin)logout(true);else if(j.ok){AUTH.at=Date.now();try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}acctBox();}}catch(e){}syncing=false;}
-async function pullSync(){if(!AUTH)return;try{const j=await api({sync:{tok:AUTH.tok}});if(j.ok){if(j.data)Store.mergeIn(j.data);else pushSync();render();}else if(j.relogin)logout(true);}catch(e){}}
+async function pushSync(force){if(!AUTH)return;if(syncing){if(!force)return;for(let i=0;i<40&&syncing;i++)await new Promise(z=>setTimeout(z,250));}
+  syncing=true;try{const j=await api({sync:{tok:AUTH.tok,data:Store.raw()}});if(!j.ok&&j.relogin)logout(true);else if(j.ok){if(j.data&&Store.mergeIn(j.data))render();AUTH.at=Date.now();try{localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH))}catch(e){}acctBox();}}catch(e){}syncing=false;}
+let pullAt=0;
+async function pullSync(){if(!AUTH)return;pullAt=Date.now();try{const j=await api({sync:{tok:AUTH.tok}});if(j.ok){if(j.data&&Store.mergeIn(j.data))render();pushSync();}else if(j.relogin)logout(true);}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&AUTH&&Date.now()-pullAt>30000)pullSync();});   // 다른 기기에서 바꾼 것 받아 오기
 const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호 또는 구글 계정 번호(알아볼 수 없게 바꿔 저장), 닉네임·이름<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버, 전달: Cloudflare(미국 등). 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
 /* 개인정보 동의는 기기에 기억 (안내 내용이 바뀌면 PRIV_VER를 바꿔 다시 받음) */
 const PRIV_VER='2026-12-10',AGREE_KEY='chabak.agree';
@@ -786,7 +833,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211085911';let verAt=0;
+const BUILD='20261211100904';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -825,7 +872,8 @@ async function sendCf(id,res){const s=P(id);if(!s)return;
   const recent=Store.visits(id).some(d=>(new Date(today())-new Date(d))/864e5<=7);
   if(!recent){if(!pLoc(s)||!navigator.geolocation){toast('📍 도착을 누른 뒤 남길 수 있습니다. (현장에서 7일 안)',4500);return;}   // 현장(500m 안)이면 도착 기록과 함께 남김
     arrive(id,()=>sendCf(id,res));return;}
-  try{const j=await api({confirm:{tok:AUTH.tok,id,res}});if(j.relogin){logout(true);return;}if(!j.ok)throw new Error(j.error||'');
+  try{await pushSync(true);   // 도착 기록이 서버에 먼저 가 있어야 함
+    const j=await api({confirm:{tok:AUTH.tok,id,res}});if(j.relogin){logout(true);return;}if(!j.ok)throw new Error(j.error||'');
     s.cf=j.cf||s.cf;try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}renderSheet();toast(res=='o'?'👍 고맙습니다. 다른 분들께 큰 도움이 됩니다.':'👎 알려 주셔서 고맙습니다. 운영자가 확인하겠습니다.',3500);}
   catch(e){toast('남기지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),4000);}}
 /* 위치 직접 정하기 (관리자): 지도 가운데 + 로 고르거나 지금 내 위치. 시트 위도·경도 칸에 저장 */
