@@ -524,7 +524,8 @@ const LIST_KEY='chabak.places';
 /* 이름이 주소인 노지: 마지막 주소만 보여 줌 (원래 이름은 n0) */
 const GENERIC=/^(무료|공영|노외|임시)?\s*(공영)?(주차장|화장실|공중화장실|공터|쉼터|노지|캠핑장|야영장|선착장|방파제|정류장|휴게소|전망대)$/;
 function shortName(p){if(p.n0||p.nj)return;const n=String(p.n).trim();
-  if(GENERIC.test(n)&&p.ad){const a=String(p.ad).trim(),m=a.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|읍|면))$/);if(m){p.n0=n;p.n=m[1]+' '+n;}return;}   // 「주차장」만 있으면 「오석리 513 주차장」if(/^\S+(?:로|길|리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?$/.test(n)){p.nj=1;return;}if(!/(^|\s)\S+(특별자치도|도|시|군|구|읍|면)\s/.test(n))return;
+  if(GENERIC.test(n)&&p.ad){const a=String(p.ad).trim(),m=a.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/)||a.match(/(\S+(?:리|동|읍|면))$/);if(m){p.n0=n;p.n=m[1]+' '+n;}return;}   /* 「주차장」만 있으면 「오석리 513 주차장」 */
+  if(/^\S+(?:로|길|리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?$/.test(n)){p.nj=1;return;}if(!/(^|\s)\S+(특별자치도|도|시|군|구|읍|면)\s/.test(n))return;
   const m=n.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||n.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/);
   if(m&&m[1].length<n.length){p.n0=n;p.n=m[1];p.nj=1;}}
 function applyPlaces(a){if(!Array.isArray(a)||!a.length)return false;
@@ -847,7 +848,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211172039';let verAt=0;
+const BUILD='20261211173229';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -943,7 +944,7 @@ function blogHtml(s){const b=BLOG[s.id];
 const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false,camp:false,rest:false,fresh:false,free:false};
 
 /* 검색: 낱말 순서·띄어쓰기와 상관없이 모든 낱말이 들어간 곳 (예: 「지석묘 우도」, 「우도지석묘」) */
-function qMatch(p){const h=(p.n+' '+(p.n0||'')+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.th||[]).join(' ')).replace(/\s+/g,'');return String(query).trim().split(/\s+/).every(w=>h.includes(w));}
+function qMatch(p){const h=(p.n+' '+(p.n0||'')+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.t||'')+' '+(p.th||[]).join(' ')).replace(/\s+/g,'');return String(query).trim().split(/\s+/).every(w=>h.includes(w));}
 function filtered(){
   let a=query?PLACES.filter(p=>qMatch(p)):VIEWB?PLACES.filter(p=>{const l=pLoc(p);return l&&VIEWB.contains([l.lat,l.lng]);}):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
   if(F.bucket)a=a.filter(p=>Store.inBucket(p.id));
