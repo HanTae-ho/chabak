@@ -538,7 +538,8 @@ function applyPlaces(a){if(!Array.isArray(a)||!a.length)return false;
 try{applyPlaces(JSON.parse(localStorage.getItem(LIST_KEY)||'null'))}catch(e){}
 async function loadList(){if(!PROXY_URL)return;
   try{const r=await fetch(PROXY_URL+'?list=1');const j=await r.json();
-    if(j.ok&&applyPlaces(j.places)){try{localStorage.setItem(LIST_KEY,JSON.stringify(j.places))}catch(e){}}}
+    if(j.ok&&applyPlaces(j.places)){try{localStorage.setItem(LIST_KEY,JSON.stringify(j.places))}catch(e){}
+      if(openId&&!/^__/.test(openId)&&P(openId)){try{renderSheet()}catch(e){}}}}   /* 열려 있던 상세도 새 자료(이용료·판정 등)로 */
   catch(e){}
   render();}
 const LOC={},LOCW=new Set();let locState='idle',locMsg='';
@@ -848,7 +849,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211173229';let verAt=0;
+const BUILD='20261211205949';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -897,7 +898,7 @@ async function sendReview(id){const s=P(id),inp=$('#rv-in'),text=((inp||{}).valu
   const recent=Store.visits(id).some(d=>(new Date(today())-new Date(d))/864e5<=7);
   if(!recent){if(!pLoc(s)||!navigator.geolocation){toast('📍 도착을 누른 뒤 남길 수 있습니다. (현장에서 7일 안)',4500);return;}arrive(id,()=>{const i2=$('#rv-in');if(i2)i2.value=text;sendReview(id);});return;}
   try{await pushSync(true);const j=await api({review:{tok:AUTH.tok,id,text}});if(j.relogin){logout(true);return;}if(!j.ok)throw new Error(j.error||'');
-    RV[id]={t:Date.now(),list:j.reviews||[]};renderSheet();toast('💬 후기를 남겼습니다. 고맙습니다.',3000);}
+    RV[id]={t:Date.now(),list:j.reviews||[]};{const i3=$('#rv-in');if(i3)i3.value='';}renderSheet();toast('💬 후기를 남겼습니다. 고맙습니다.',3000);}
   catch(e){toast('남기지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),4500);}}
 /* ===== 차박지 보내기: 휴대폰 공유 창(카톡 등). 링크를 열면 그 차박지 상세가 바로 열림 ===== */
 async function shareSpot(id){const s=P(id);if(!s)return;const url=location.origin+location.pathname+'#p='+encodeURIComponent(id);
@@ -1203,8 +1204,13 @@ async function sendSuggest(){const v=id=>($(id).value||'').trim();const name=v('
   try{const r=await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({suggest:{name,addr:v('#sg-a'),sido:v('#sg-s'),gu:v('#sg-g'),type:v('#sg-t'),note:v('#sg-note'),link:v('#sg-l'),lat:SGLOC?+SGLOC.lat.toFixed(6):'',lng:SGLOC?+SGLOC.lng.toFixed(6):''}})});
     const j=await r.json();if(!j.ok)throw new Error(j.error||'');SGLOC=null;closeSheet();toast('보내 주셔서 고맙습니다. 확인한 뒤 목록에 올리겠습니다.',5000);}
   catch(e){b.disabled=false;b.textContent='보내기';toast('보내지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
-function renderSheet(){if(!openId)return;if(openId=='__route'){const sh=$('#sheet');const st=sh.scrollTop;sh.innerHTML=routeHtml();sh.scrollTop=st;return;}if(openId=='__form'){$('#sheet').innerHTML=formHtml();$('#sg-send').addEventListener('click',sendSuggest);return;}const s=P(openId);const sh=$('#sheet');const st=sh.scrollTop;const open=[...sh.querySelectorAll('details.fold')].map(x=>x.open);
-  sh.innerHTML=sheetHtml(s);const ds=[...sh.querySelectorAll('details.fold')];if(open.length)ds.forEach((x,i)=>{if(open[i]!==undefined)x.open=open[i]});sh.scrollTop=st;
+function renderSheet(){if(!openId)return;if(openId=='__route'){const sh=$('#sheet');const st=sh.scrollTop;sh.dataset.sid='';sh.innerHTML=routeHtml();sh.scrollTop=st;return;}if(openId=='__form'){$('#sheet').dataset.sid='';$('#sheet').innerHTML=formHtml();$('#sg-send').addEventListener('click',sendSuggest);return;}const s=P(openId);const sh=$('#sheet');const st=sh.scrollTop;const open=[...sh.querySelectorAll('details.fold')].map(x=>x.open);
+  /* 같은 차박지를 다시 그릴 때(날씨·산림·블로그가 늦게 도착할 때 등) 적던 후기·메모·고치기 글자와 커서를 지킴 */
+  const same=sh.dataset.sid==s.id,keep={},ae=document.activeElement,fid=same&&ae&&sh.contains(ae)&&ae.id&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)?ae.id:'',sel=fid?[ae.selectionStart,ae.selectionEnd]:null;
+  if(same)sh.querySelectorAll('input[id],textarea[id]').forEach(x=>{if(!/^(checkbox|radio|file)$/.test(x.type))keep[x.id]=x.value});
+  sh.innerHTML=sheetHtml(s);sh.dataset.sid=s.id;
+  for(const k in keep){const x=document.getElementById(k);if(x&&sh.contains(x)&&x.value!==keep[k])x.value=keep[k];}
+  if(fid){const x=document.getElementById(fid);if(x&&sh.contains(x)){try{x.focus({preventScroll:true});if(sel&&x.setSelectionRange)x.setSelectionRange(sel[0],sel[1]);}catch(e){}}}const ds=[...sh.querySelectorAll('details.fold')];if(open.length)ds.forEach((x,i)=>{if(open[i]!==undefined)x.open=open[i]});sh.scrollTop=st;
   $('#memo').addEventListener('input',e=>{Store.setMemo(s.id,e.target.value);$('#saved').textContent=(AUTH?'저장했습니다.':'저장했습니다 · 이 기기에만 저장됩니다.')});
   $('#sh-day').addEventListener('change',e=>{if(e.target.value){day=e.target.value;renderSheet();if(F.fest)loadFest(day);}});}
 $('#sheet').addEventListener('scroll',()=>{const sh=$('#sheet');if(sh.classList.contains('half')&&sh.scrollTop>8){sh.classList.remove('half');$('#scrim').classList.remove('halfoff');}},{passive:true});
@@ -1214,7 +1220,7 @@ function openSheet(id){const first=!openId;openId=id;$('#sheet').innerHTML='';re
   $('#scrim').classList.toggle('routeoff',id=='__route');if(first&&id=='__route')$('#sheet').classList.add('half');   // 경로 창: 지도·버튼을 가리지 않음
   panToOpen();
   if(first)history.pushState({sheet:1},'');drawMap();plist();setTimeout(()=>{const c=$('#sheet .close');if(c)c.focus()},50);}
-function closeSheet(fromPop){if(!openId)return;openId=null;$('#sheet').classList.remove('half');$('#scrim').classList.remove('halfoff','routeoff');if(ROUTE.line){ROUTE.line=null;}$('#sheet').classList.add('hide');$('#scrim').classList.add('hide');if(!fromPop&&history.state&&history.state.sheet)history.back();drawMap();plist();}
+function closeSheet(fromPop){if(!openId)return;openId=null;$('#sheet').dataset.sid='';$('#sheet').classList.remove('half');$('#scrim').classList.remove('halfoff','routeoff');if(ROUTE.line){ROUTE.line=null;}$('#sheet').classList.add('hide');$('#scrim').classList.add('hide');if(!fromPop&&history.state&&history.state.sheet)history.back();drawMap();plist();}
 window.addEventListener('popstate',()=>closeSheet(true));
 $('#scrim').addEventListener('click',()=>closeSheet());
 document.addEventListener('keydown',e=>{if(e.key=='Escape')closeSheet()});
