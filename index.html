@@ -833,7 +833,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211100904';let verAt=0;
+const BUILD='20261211104057';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -997,7 +997,18 @@ function campNear(l){const k=campKey(l),j=CPC[k];if(!j)return campFetch(l).then(
   return j.list.map(x=>[x,km(l.lat,l.lng,x.lat,x.lng)]).filter(x=>x[1]<=20).sort((a,b)=>a[1]-b[1]).slice(0,3);}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
 const TW={};let TWWAIT=false;
-function twLoad(){const base=query?PLACES:VIEWB?PLACES.filter(p=>{const l=pLoc(p);return l&&VIEWB.contains([l.lat,l.lng]);}):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));
+function twBase(){return query?PLACES:VIEWB?PLACES.filter(p=>{const l=pLoc(p);return l&&VIEWB.contains([l.lat,l.lng]);}):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));}
+/* 🌙 오늘 밤 0곳일 때 이유 */
+function twWhy(){const c=twBase().filter(p=>sleepRule(p)=='○'&&pLoc(p));
+  if(!c.length)return '🌙 이 지역에는 '+(mode()=='tent'?'텐트를 쳐도 된다고':'차 안에서 자도 된다고')+' 확인된 곳이 없습니다. 지도를 옮기거나 다른 지역을 골라 보십시오.';
+  if(TWWAIT)return '🌙 오늘 밤 날씨를 확인하는 중입니다…';
+  const w=c.map(p=>TW[p.id]).filter(Boolean);if(!w.length)return '🌙 날씨를 불러오지 못했습니다. 잠시 뒤 다시 켜 보십시오.';
+  const cold=w.filter(x=>x.mn<=-5),wind=w.filter(x=>x.wd>=8),rain=w.filter(x=>x.rn>=40),r=[];
+  if(cold.length)r.push('🥶 추위 '+cold.length+'곳 (최저 '+Math.round(Math.min(...cold.map(x=>x.mn)))+'℃)');
+  if(wind.length)r.push('💨 바람 '+wind.length+'곳 (최대 '+Math.round(Math.max(...wind.map(x=>x.wd)))+'m/s)');
+  if(rain.length)r.push('🌧 비 '+rain.length+'곳 (최대 '+Math.max(...rain.map(x=>x.rn))+'%)');
+  return '🌙 오늘 밤은 맞는 곳이 없습니다. 확인된 '+c.length+'곳 중 '+r.join(', ')+'.<br><small>기준: 오늘 18시~내일 8시 최저 -5℃ 초과, 바람 8m/s 미만, 비 40% 미만</small>';}
+function twLoad(){const base=twBase();
   const need=base.filter(p=>sleepRule(p)=='○'&&pLoc(p)&&!(p.id in TW)).slice(0,150);if(!need.length){TWWAIT=false;return;}
   TWWAIT=true;need.forEach(p=>TW[p.id]=null);const ls=need.map(pLoc),t=today(),nx=new Date(t+'T00:00:00');nx.setDate(nx.getDate()+1);
   const t2=nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0');
@@ -1086,7 +1097,7 @@ function plist(){const a=filtered();if(sido!='전국'||query||F.toilet)a.forEach
     {const sr=sleepRule(p);if(sr)bits.push(rl(mode(),sr,1));if(p.fire)bits.push(rl('fire',p.fire,1));}
     if((p.th||[]).length)bits.push(esc(p.th.join('·')));if(me&&l)bits.push('내 위치에서 '+fd(km(me.lat,me.lng,l.lat,l.lng)));
     return '<button class="item" data-open="'+p.id+'" aria-current="'+(p.id==openId)+'"><b>'+esc(p.n)+'</b><span class="r">'+(heartTxt(p.id)||(Store.inBucket(p.id)?'<i class="ti ti-heart" aria-label="담은 곳"></i>':''))+'</span><small>'+bits.join('')+'</small></button>';}).join('')
-    :'<div class="empty">'+(VIEWB&&!Object.keys(F).some(k=>F[k]&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th','tonight'].includes(k))?'🔍 이 지도 범위에는 차박지가 없습니다. 지도를 줄이거나 옮겨 보십시오.':'조건에 맞는 차박지가 없습니다. 위쪽 걸러 보기를 풀어 보십시오.')+'</div>';}
+    :'<div class="empty">'+(F.tonight&&!Object.keys(F).some(k=>F[k]&&k!='tonight'&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th'].includes(k))&&!query?twWhy():VIEWB&&!Object.keys(F).some(k=>F[k]&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th','tonight'].includes(k))?'🔍 이 지도 범위에는 차박지가 없습니다. 지도를 줄이거나 옮겨 보십시오.':'조건에 맞는 차박지가 없습니다. 위쪽 걸러 보기를 풀어 보십시오.')+'</div>';}
 
 /* ===== 상세 시트 ===== */
 const heartsHtml=id=>{const v=Store.heart(id);let h='<span class="hearts" role="group" aria-label="내 하트">';for(let i=1;i<=5;i++)h+='<button class="'+(i<=v?'on':'')+'" data-heart="'+i+'" data-id="'+id+'" aria-label="하트 '+i+'개" aria-pressed="'+(i<=v)+'">♥</button>';return h+'</span>';};
