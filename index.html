@@ -137,7 +137,7 @@ details.fold summary{font-size:15px}
 <div class="morebox hide" id="morebox"><div class="chips" style="flex-wrap:wrap;overflow:visible"><button class="chip" id="f-heart" aria-pressed="false">♥4 이상</button>
 <button class="chip" id="f-new" aria-pressed="false">안 가 본 곳</button>
 <button class="chip" id="f-fire" aria-pressed="false"><i class="ti ti-flame" aria-hidden="true"></i>불 가능</button>
-<button class="chip" id="f-bathf" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳 10km</button> <button class="chip" id="f-fresh" aria-pressed="false" title="확인 시기나 규칙 확인이 최근 1년 안인 곳"><i class="ti ti-calendar-check" aria-hidden="true"></i>최근 1년 확인</button>
+<button class="chip" id="f-bathf" aria-pressed="false"><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳 10km</button> <button class="chip" id="f-free" aria-pressed="false" title="이용료가 무료라고 알려진 곳"><i class="ti ti-coin-off" aria-hidden="true"></i>무료만</button> <button class="chip" id="f-fresh" aria-pressed="false" title="확인 시기나 규칙 확인이 최근 1년 안인 곳"><i class="ti ti-calendar-check" aria-hidden="true"></i>최근 1년 확인</button>
 <span id="thc" style="display:contents"></span></div></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </div>
@@ -240,6 +240,10 @@ textarea{min-height:80px}
 .stats span{font-size:13px;color:var(--sub)}
 .dayc{display:grid;grid-template-columns:6em minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--line)}
 .dayc b{font-size:16px;white-space:nowrap}
+.fee{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px}.fee.free{background:#1f5f4a;color:#c8f5e2}.fee.paid{background:#5f4a1f;color:#f5e2c8}
+.fac{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:2px 7px;border-radius:999px;background:var(--card2,rgba(255,255,255,.06));margin:2px 4px 2px 0}
+.rvbox{margin:12px 0;padding:10px 12px;border-radius:12px;background:var(--card2,rgba(255,255,255,.04))}.rvbox .row{padding:6px 0}.rvh{margin-bottom:4px}
+.rvw{display:flex;gap:6px;margin:8px 0 4px}.rvw .inp{flex:1;min-width:0}
 .nj{font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px;margin-right:6px;background:#6b5a2e;color:#fff3d6;vertical-align:2px}
 .tag{font-size:12px;border-radius:999px;padding:2px 9px;background:var(--seaf);white-space:nowrap}
 details.foot{color:var(--sub);font-size:13px;margin-top:24px;line-height:1.6}
@@ -662,11 +666,14 @@ const naviChooser=()=>'<b>어느 앱으로 안내할까요?</b><div class="btns"
 /* ===== 차박 규칙: 차 안 숙박 · 텐트 · 불 (○ 가능 · △ 조건부 · × 안 됨) + 확인 도장 ===== */
 const mode=()=>Store.ui('mode')=='tent'?'tent':'car';
 const sleepRule=p=>mode()=='tent'?(p.tent||''):(p.car||'');
-const RI={car:['ti-car','차 안 숙박'],tent:['ti-tent','텐트'],fire:['ti-flame','불'],sig:['ti-antenna-bars-5','통신'],flat:['ti-ruler-2','평탄'],quiet:['ti-zzz','조용함']},RW={'○':'가능','△':'조건부','×':'안 됨'};
+const RI={car:['ti-car','차 안 숙박'],tent:['ti-tent','텐트'],fire:['ti-flame','불'],sig:['ti-antenna-bars-5','통신'],flat:['ti-ruler-2','평탄'],quiet:['ti-zzz','조용함'],rv:['ti-caravan','캠핑카']},RW={'○':'가능','△':'조건부','×':'안 됨'};
 function rl(k,v,short){const c=v=='○'?'o':v=='△'?'m':v=='×'?'x':'u';return '<span class="rl '+c+'" title="'+RI[k][1]+' '+(RW[v]||'정보 없음')+'"><i class="ti '+RI[k][0]+'" aria-hidden="true"></i>'+(short?'':RI[k][1]+' ')+(v||'?')+'<span class="sr-only">'+(RW[v]||'정보 없음')+'</span></span>';}
 function stampHtml(s){const t=String(s.rchk||'').trim();if(!t)return '';const c=/내가|직접|현장/.test(t)?'me':/필요|모름/.test(t)?'nd':'rv';return '<span class="stamp '+c+'">'+esc(t)+'</span>';}
+const FACI={'샤워':['🚿','샤워'],'개수대':['🚰','개수대'],'전기':['🔌','전기'],'편의점':['🏪','편의점']};
+function feeTag(s,short){const f=String(s.fee||'').trim();if(!f)return '';const free=/^무료/.test(f);return '<span class="fee '+(free?'free':'paid')+'" title="이용료 '+esc(f)+'">'+(free?'무료':short?'유료':esc(f))+'</span>';}
+function facHtml(s){const a=String(s.fac||'').split(/[·,\/\s]+/).filter(x=>FACI[x]);return a.map(x=>'<span class="fac" title="'+FACI[x][1]+'">'+FACI[x][0]+' '+FACI[x][1]+'</span>').join('');}
 function rulesHtml(s,extra){const any=s.car||s.tent||s.fire||s.rchk;
-  return '<div class="rules">'+rl('car',s.car,1)+rl('tent',s.tent,1)+rl('fire',s.fire,1)+['sig','flat','quiet'].filter(k=>s[k]).map(k=>rl(k,s[k],1)).join('')+(any?stampHtml(s):'<span class="stamp nd">미확인</span>')+(extra||'')+'</div>'+(s.rnote?'<div class="rnote">'+esc(s.rnote)+'</div>':'');}
+  return '<div class="rules">'+rl('car',s.car,1)+rl('tent',s.tent,1)+rl('fire',s.fire,1)+['sig','flat','quiet','rv'].filter(k=>s[k]).map(k=>rl(k,s[k],1)).join('')+feeTag(s)+facHtml(s)+(any?stampHtml(s):'<span class="stamp nd">미확인</span>')+(extra||'')+'</div>'+(s.rnote?'<div class="rnote">'+esc(s.rnote)+'</div>':'');}
 /* 산림 확인: 100m 안 임야 (브이월드 실시간, 저장 안 함) */
 const FOR={};
 async function forestDirect(l){const r=await vwCall('data',{service:'data',request:'GetFeature',version:'2.0',crs:'EPSG:4326',size:'100',page:'1',geometry:'false',attribute:'true',data:'LP_PA_CBND_BUBUN',geomFilter:'POINT('+l.lng+' '+l.lat+')',buffer:'100'});
@@ -705,9 +712,9 @@ async function pushSync(force){if(!AUTH)return;if(syncing){if(!force)return;for(
 let pullAt=0;
 async function pullSync(){if(!AUTH)return;pullAt=Date.now();try{const j=await api({sync:{tok:AUTH.tok}});if(j.ok){if(j.data&&Store.mergeIn(j.data))render();pushSync();}else if(j.relogin)logout(true);}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&AUTH&&Date.now()-pullAt>30000)pullSync();});   // 다른 기기에서 바꾼 것 받아 오기
-const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호 또는 구글 계정 번호(알아볼 수 없게 바꿔 저장), 닉네임·이름<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버, 전달: Cloudflare(미국 등). 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
+const PRIVACY='<div class="privacy"><b>개인정보 처리 안내</b><br>· 받는 것: 카카오 회원번호 또는 구글 계정 번호(알아볼 수 없게 바꿔 저장), 닉네임·이름<br>· 쓰는 곳: 하트·담기·방문·메모·일정을 여러 기기에서 같이 보기<br>· 한 줄 후기를 쓰면: 글과 날짜가 다른 이용자에게 보입니다(이름·닉네임은 안 보임, 1년 동안)<br>· 보관: 탈퇴할 때까지. 설정 → 탈퇴를 누르면 바로 지웁니다<br>· 보관: Google(미국 등) 서버, 전달: Cloudflare(미국 등). 제3자 제공 없음. 위치는 저장하지 않습니다<br><a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침 전문</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a></div>';
 /* 개인정보 동의는 기기에 기억 (안내 내용이 바뀌면 PRIV_VER를 바꿔 다시 받음) */
-const PRIV_VER='2026-12-10',AGREE_KEY='chabak.agree';
+const PRIV_VER='2026-12-11',AGREE_KEY='chabak.agree';
 if(AUTH){try{if(!localStorage.getItem(AGREE_KEY))localStorage.setItem(AGREE_KEY,JSON.stringify({v:PRIV_VER,d:today()}))}catch(e){}}   // 이미 로그인한 분은 동의한 것
 function agreed(){try{const a=JSON.parse(localStorage.getItem(AGREE_KEY)||'null');return a&&a.v==PRIV_VER?a:null}catch(e){return null}}
 function agreeOk(){if(agreed())return true;if(!$('#agree')||!$('#agree').checked){toast('개인정보 처리 안내에 동의해 주십시오.');return false;}
@@ -840,7 +847,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211133339';let verAt=0;
+const BUILD='20261211172039';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -861,16 +868,41 @@ let EDIT='',ED={};
 function editForm(s){const row=(k)=>'<div class="erow">'+ICO(RI[k][0],RI[k][1])+'<span>'+RI[k][1]+'</span>'+['○','△','×',''].map(v=>'<button class="chip" data-edv="'+k+'|'+v+'" aria-pressed="'+((ED[k]||'')==v)+'">'+(v||'?')+'</button>').join('')+'</div>';
   const t=today().slice(0,7);
   const pos='<div class="erow" style="flex-wrap:wrap">'+ICO('map-pin','위치')+'<span>위치</span><small class="meta" style="flex-basis:100%;margin:-2px 0 4px">'+(s.lat?'직접 정한 위치 '+s.lat.toFixed(5)+', '+s.lng.toFixed(5):'카카오 검색 위치 (열 때마다 조회)')+'</small><button class="chip" data-pospick="'+esc(s.id)+'">'+ICO('crosshair')+'지도에서 고르기</button><button class="chip" data-posme="'+esc(s.id)+'">'+ICO('current-location')+'지금 내 위치</button>'+(s.lat?'<button class="chip" data-posclr="'+esc(s.id)+'">지우기</button>':'')+'</div>';
-  return '<div class="repf">'+pos+row('car')+row('tent')+row('fire')+row('sig')+row('flat')+row('quiet')+
+  const fac=String(ED.fac||'').split(/[·,\/\s]+/).filter(Boolean);
+  return '<div class="repf">'+pos+row('car')+row('tent')+row('fire')+row('sig')+row('flat')+row('quiet')+row('rv')+
+  '<input class="inp" id="ed-fee" maxlength="30" placeholder="이용료 (예: 무료 / 유료 1만원)" value="'+esc(ED.fee||'')+'">'+
+  '<div class="btns">'+Object.keys(FACI).map(x=>'<button class="chip" data-edfac="'+x+'" aria-pressed="'+fac.includes(x)+'">'+FACI[x][0]+' '+x+'</button>').join('')+'</div>'+
   '<input class="inp" id="ed-note" maxlength="200" placeholder="규칙 메모 (예: 텐트는 무료 구역만)" value="'+esc(ED.rnote||'')+'">'+
   '<div class="btns">'+[['내가 확인 '+t,'me'],['후기 기준 '+t,'rv'],['확인 필요','nd']].map(([v,c])=>'<button class="chip" data-edchk="'+esc(v)+'" aria-pressed="'+(ED.rchk==v)+'">'+esc(v)+'</button>').join('')+'</div>'+
   '<div class="btns"><button class="btn p" data-edsave="'+esc(s.id)+'">'+ICO('device-floppy')+'저장</button><button class="btn" data-edcancel>닫기</button></div></div>';}
-async function saveEdit(s){ED.rnote=($('#ed-note')||{}).value||'';const edits={'차 안 숙박':ED.car||'','텐트':ED.tent||'','불':ED.fire||'','통신':ED.sig||'','평탄':ED.flat||'','조용함':ED.quiet||'','규칙 메모':ED.rnote.trim(),'규칙 확인':ED.rchk||''};
+async function saveEdit(s){ED.rnote=($('#ed-note')||{}).value||'';ED.fee=(($('#ed-fee')||{}).value||'').trim();const edits={'차 안 숙박':ED.car||'','텐트':ED.tent||'','불':ED.fire||'','통신':ED.sig||'','평탄':ED.flat||'','조용함':ED.quiet||'','규칙 메모':ED.rnote.trim(),'규칙 확인':ED.rchk||'','캠핑카':ED.rv||'','이용료':ED.fee,'편의시설':ED.fac||''};
   try{const j=await admCall({op:'edit',id:s.id,edits});if(!j.ok)throw new Error(j.error||'');
-    Object.assign(s,{car:ED.car||'',tent:ED.tent||'',fire:ED.fire||'',sig:ED.sig||'',flat:ED.flat||'',quiet:ED.quiet||'',rnote:ED.rnote.trim(),rchk:ED.rchk||''});try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}
+    Object.assign(s,{car:ED.car||'',tent:ED.tent||'',fire:ED.fire||'',sig:ED.sig||'',flat:ED.flat||'',quiet:ED.quiet||'',rnote:ED.rnote.trim(),rchk:ED.rchk||'',rv:ED.rv||'',fee:ED.fee,fac:ED.fac||''});try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}
     EDIT='';render();renderSheet();toast('저장했습니다. 시트에도 기록했습니다.');}
   catch(e){toast('저장하지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
 /* 함께 확인: 도착 기록이 있는 로그인 사용자가 "됐어요/안 됐어요"를 남김 → 최근 90일 사람 수 */
+/* ===== 한 줄 후기: 다녀온 사람(로그인 + 최근 7일 도착)이 100자로 남김, 최근 1년 5개 ===== */
+const RV={};
+async function loadReviews(id){if(RV[id]&&Date.now()-RV[id].t<600000)return;RV[id]={t:Date.now(),list:(RV[id]||{}).list||null};
+  try{const j=await api({reviews:{id}});if(j.ok){RV[id]={t:Date.now(),list:j.reviews||[]};if(openId==id)renderSheet();}}catch(e){}}
+function rvHtml(s){const r=RV[s.id],L=r&&r.list;const md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
+  return '<div class="rvbox"><div class="rvh">'+ICO('message-circle')+' <b>한 줄 후기</b> <small class="meta">'+(L?L.length+'개':'불러오는 중')+'</small></div>'+
+    (L&&L.length?L.map(x=>'<div class="row"><div>'+esc(x.t)+'</div><div class="d">'+md(x.d)+'</div></div>').join(''):L?'<p class="meta">아직 후기가 없습니다.</p>':'')+
+    '<div class="rvw"><input class="inp" id="rv-in" maxlength="100" placeholder="다녀오셨다면 한 줄 (예: 평평하고 조용함, 화장실 깨끗)"><button class="btn p" data-rvsend="'+esc(s.id)+'">'+ICO('send')+'남기기</button></div>'+
+    '<p class="meta">로그인하고 최근 7일 안에 📍 도착한 곳만 남길 수 있습니다. 누구나 보므로 개인정보·연락처·욕설은 적지 마십시오.</p></div>';}
+async function sendReview(id){const s=P(id),inp=$('#rv-in'),text=((inp||{}).value||'').trim();if(!s)return;
+  if(text.length<2){toast('두 글자 이상 적어 주십시오.');inp&&inp.focus();return;}
+  if(!AUTH){toast('🔑 로그인하면 남길 수 있습니다. <button class="btn tbtn" data-gologin>로그인하기</button>',6000);return;}
+  const recent=Store.visits(id).some(d=>(new Date(today())-new Date(d))/864e5<=7);
+  if(!recent){if(!pLoc(s)||!navigator.geolocation){toast('📍 도착을 누른 뒤 남길 수 있습니다. (현장에서 7일 안)',4500);return;}arrive(id,()=>{const i2=$('#rv-in');if(i2)i2.value=text;sendReview(id);});return;}
+  try{await pushSync(true);const j=await api({review:{tok:AUTH.tok,id,text}});if(j.relogin){logout(true);return;}if(!j.ok)throw new Error(j.error||'');
+    RV[id]={t:Date.now(),list:j.reviews||[]};renderSheet();toast('💬 후기를 남겼습니다. 고맙습니다.',3000);}
+  catch(e){toast('남기지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),4500);}}
+/* ===== 차박지 보내기: 휴대폰 공유 창(카톡 등). 링크를 열면 그 차박지 상세가 바로 열림 ===== */
+async function shareSpot(id){const s=P(id);if(!s)return;const url=location.origin+location.pathname+'#p='+encodeURIComponent(id);
+  const text='🚐 '+s.n+(s.n0&&s.n0!=s.n?' ('+s.n0+')':'')+' · '+s.sido+' '+s.gu+(s.car?' · 차박 '+s.car:'');
+  if(navigator.share){try{await navigator.share({title:'오늘 밤 여기 · '+s.n,text,url});return;}catch(e){if(e&&e.name=='AbortError')return;}}
+  if(await copyText(text+'\n'+url))toast('🔗 링크를 복사했습니다. 카톡 등에 붙여 넣으십시오.',3500);else prompt('이 링크를 복사하십시오',url);}
 function cfHtml(s){const c=s.cf,md=d=>d?(+d.slice(5,7))+'/'+(+d.slice(8)):'';
   const sum=c?'<span class="cfs"><b class="o">○ '+c.o+'명</b> <b class="x">× '+c.x+'명</b> <small>마지막 '+md(c.d)+' '+esc(c.r||'')+'</small></span>':'<span class="cfs"><small>아직 확인한 사람이 없습니다</small></span>';
   return '<div class="cf">'+ICO('users','함께 확인')+' <b>함께 확인</b> '+sum+'<div class="btns"><span class="meta">여기서 차박해 보셨나요?</span><button class="chip" data-cf="'+esc(s.id)+'|o">👍 됐어요</button><button class="chip" data-cf="'+esc(s.id)+'|x">👎 안 됐어요</button></div></div>';}
@@ -908,7 +940,7 @@ function blogHtml(s){const b=BLOG[s.id];
   return '<div class="blog">'+(b.items||[]).map(x=>'<a href="'+esc(x.u)+'" target="_blank" rel="noopener"><b>'+esc(x.t)+'</b><small>'+esc(x.d+' · '+x.b)+'</small></a>').join('')+'</div><p class="meta">다음 블로그 · 글쓴이 경험 기준</p>';}
 
 /* ===== 화면 상태 ===== */
-const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false,camp:false,rest:false,fresh:false};
+const F={bucket:false,toilet:false,heart:false,isnew:false,sleep:false,fire:false,bath:false,th:'',fest:false,ev:false,tonight:false,bathf:false,camp:false,rest:false,fresh:false,free:false};
 
 /* 검색: 낱말 순서·띄어쓰기와 상관없이 모든 낱말이 들어간 곳 (예: 「지석묘 우도」, 「우도지석묘」) */
 function qMatch(p){const h=(p.n+' '+(p.n0||'')+' '+p.ad+' '+p.gu+' '+p.sido+' '+(p.th||[]).join(' ')).replace(/\s+/g,'');return String(query).trim().split(/\s+/).every(w=>h.includes(w));}
@@ -921,6 +953,7 @@ function filtered(){
   if(F.sleep)a=a.filter(p=>/[○△]/.test(sleepRule(p)));
   if(F.fire)a=a.filter(p=>/[○△]/.test(p.fire||''));
   if(F.bathf)a=a.filter(p=>nearB(pLoc(p)).length>0);
+  if(F.free)a=a.filter(p=>/^무료/.test(String(p.fee||'').trim()));
   if(F.fresh){const lim=(()=>{const d=new Date();return d.getFullYear()*12+d.getMonth()+1-12;})();a=a.filter(p=>chkMonth(p)>=lim);}
   if(F.th)a=a.filter(p=>(p.th||[]).includes(F.th));
   if(F.tonight)a=a.filter(p=>sleepRule(p)=='○'&&TW[p.id]&&TW[p.id].ok);
@@ -940,7 +973,7 @@ function chips(){
   $('#gu').innerHTML='<option value="전체">구역 전체</option>'+gus.map(g=>'<option'+(g==gu?' selected':'')+'>'+esc(g)+'</option>').join('');
   $('#gu').classList.toggle('on',gu!='전체');
   for(const k of ['bucket','toilet','heart','sleep','fire']) $('#f-'+k).setAttribute('aria-pressed',F[k]);$('#f-new').setAttribute('aria-pressed',F.isnew);
-  $('#f-bathf').setAttribute('aria-pressed',F.bathf);$('#f-fresh').setAttribute('aria-pressed',F.fresh);const mn=[F.heart,F.isnew,F.fire,F.bathf,F.fresh,!!F.th].filter(Boolean).length;$('#more-n').textContent=mn;$('#more-n').classList.toggle('hide',!mn);$('#f-more').setAttribute('aria-pressed',mn>0||!$('#morebox').classList.contains('hide'));
+  $('#f-bathf').setAttribute('aria-pressed',F.bathf);$('#f-fresh').setAttribute('aria-pressed',F.fresh);$('#f-free').setAttribute('aria-pressed',F.free);const mn=[F.heart,F.isnew,F.fire,F.bathf,F.fresh,F.free,!!F.th].filter(Boolean).length;$('#more-n').textContent=mn;$('#more-n').classList.toggle('hide',!mn);$('#f-more').setAttribute('aria-pressed',mn>0||!$('#morebox').classList.contains('hide'));
   $('#f-sleep-t').textContent=mode()=='tent'?'텐트 확인된 곳':'확인된 곳';$('#f-sleep-i').className='ti '+(mode()=='tent'?'ti-tent':'ti-circle-check');$('#f-sleep').title=mode()=='tent'?'텐트를 쳐도 된다고 확인된 곳만':'차 안에서 자도 된다고 확인된 곳만';
   const cnt={};PLACES.filter(inSido).forEach(p=>(p.th||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));
   const ths=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);if(F.th&&!ths.includes(F.th))ths.unshift(F.th);
@@ -956,6 +989,7 @@ $('#f-sleep').addEventListener('click',()=>{F.sleep=!F.sleep;if(F.sleep&&!PLACES
 $('#f-fire').addEventListener('click',()=>{F.fire=!F.fire;render()});
 $('#f-bathf').addEventListener('click',()=>{F.bathf=!F.bathf;render()});
 $('#f-fresh').addEventListener('click',()=>{F.fresh=!F.fresh;render()});
+$('#f-free').addEventListener('click',()=>{F.free=!F.free;if(F.free&&!PLACES.some(p=>/^무료/.test(p.fee||'')))toast('아직 이용료가 적힌 곳이 적습니다. 다녀오시면 제보로 알려 주십시오.',4000);render()});
 $('#f-more').addEventListener('click',()=>{const o=$('#morebox').classList.toggle('hide');$('#f-more').setAttribute('aria-expanded',!o);chips();});
 $('#thc').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;F.th=F.th==b.dataset.th?'':b.dataset.th;render()});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();if(view!='map')show('map');render();});
@@ -1107,11 +1141,11 @@ function plist(){const a=filtered();if(sido!='전국'||query||F.toilet)a.forEach
   $('#lp-n').textContent=a.length+'곳';
   $('#lcount').textContent=(query?'"'+query+'" 검색 ':VIEWB?'지도 범위 ':(sido+(gu=='전체'?'':' · '+gu)+' '))+a.length+'곳';
   $('#plist').innerHTML=a.length?a.map(p=>{const l=pLoc(p);const t=nearT(l,TOILET_KM)[0],b=nearB(l)[0];
-    const bits=[(p.nj?'<span class="nj">노지</span>':'')+esc(p.gu+' · '+p.t)];if(t)bits.push('<span><i class="ti ti-toilet-paper" aria-label="화장실"></i> '+fd(t[2])+'</span>');if(b)bits.push('<span><i class="ti ti-bath" aria-label="씻을 곳"></i> '+fd(b[2])+'</span>');
+    const bits=[(p.nj?'<span class="nj">노지</span>':'')+feeTag(p,1)+esc(p.gu+' · '+p.t)];if(t)bits.push('<span><i class="ti ti-toilet-paper" aria-label="화장실"></i> '+fd(t[2])+'</span>');if(b)bits.push('<span><i class="ti ti-bath" aria-label="씻을 곳"></i> '+fd(b[2])+'</span>');
     {const sr=sleepRule(p);if(sr)bits.push(rl(mode(),sr,1));if(p.fire)bits.push(rl('fire',p.fire,1));}
     if((p.th||[]).length)bits.push(esc(p.th.join('·')));if(me&&l)bits.push('내 위치에서 '+fd(km(me.lat,me.lng,l.lat,l.lng)));
     return '<button class="item" data-open="'+p.id+'" aria-current="'+(p.id==openId)+'"><b>'+esc(p.n)+'</b><span class="r">'+(heartTxt(p.id)||(Store.inBucket(p.id)?'<i class="ti ti-heart" aria-label="담은 곳"></i>':''))+'</span><small>'+bits.join('')+'</small></button>';}).join('')
-    :'<div class="empty">'+(F.tonight&&!Object.keys(F).some(k=>F[k]&&k!='tonight'&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th'].includes(k))&&!query?twWhy():VIEWB&&!Object.keys(F).some(k=>F[k]&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th','tonight'].includes(k))?'🔍 이 지도 범위에는 차박지가 없습니다. 지도를 줄이거나 옮겨 보십시오.':'조건에 맞는 차박지가 없습니다. 위쪽 걸러 보기를 풀어 보십시오.')+'</div>';}
+    :'<div class="empty">'+(F.tonight&&!Object.keys(F).some(k=>F[k]&&k!='tonight'&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th','fresh','free'].includes(k))&&!query?twWhy():VIEWB&&!Object.keys(F).some(k=>F[k]&&['bucket','toilet','heart','isnew','sleep','fire','bathf','th','tonight','fresh','free'].includes(k))?'🔍 이 지도 범위에는 차박지가 없습니다. 지도를 줄이거나 옮겨 보십시오.':'조건에 맞는 차박지가 없습니다. 위쪽 걸러 보기를 풀어 보십시오.')+'</div>';}
 
 /* ===== 상세 시트 ===== */
 const heartsHtml=id=>{const v=Store.heart(id);let h='<span class="hearts" role="group" aria-label="내 하트">';for(let i=1;i<=5;i++)h+='<button class="'+(i<=v?'on':'')+'" data-heart="'+i+'" data-id="'+id+'" aria-label="하트 '+i+'개" aria-pressed="'+(i<=v)+'">♥</button>';return h+'</span>';};
@@ -1122,8 +1156,8 @@ function sheetHtml(s){
   let h='<div class="shead"><div class="grab" aria-hidden="true"></div><div class="trow"><div><h2 id="sh-title">'+esc(s.n)+(s.nj?' <span class="nj">노지</span>':'')+'</h2><div class="meta">'+esc(s.sido+' · '+s.gu+' · '+s.t+((s.th||[]).length?' · '+s.th.join('·'):''))+'</div></div><button class="close" data-close aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></div><div class="sbody">';
   forestCheck(s,l);evCheck(s,l);
   h+=rulesHtml(s,forestHtml(s));
-  h+='<div class="mine" style="margin-top:12px"><button class="bkbtn" data-bucket="'+s.id+'" aria-pressed="'+bk+'"><i class="ti ti-heart" aria-hidden="true"></i>'+(bk?'담았음':'담기')+'</button><button class="bkbtn rep" data-report="'+esc(s.id)+'" aria-expanded="'+(REP==s.id)+'"><i class="ti ti-flag" aria-hidden="true"></i>제보</button><button class="bkbtn arr" data-arrive="'+esc(s.id)+'"><i class="ti ti-map-pin-check" aria-hidden="true"></i>'+(Store.visits(s.id).includes(today())?'도착함':'도착')+'</button>'+(admKey()?'<button class="bkbtn rep" data-edit="'+esc(s.id)+'" aria-expanded="'+(EDIT==s.id)+'"><i class="ti ti-pencil" aria-hidden="true"></i>고치기</button>':'')+heartsHtml(s.id)+'</div>';
-  h+=cfHtml(s);
+  h+='<div class="mine" style="margin-top:12px"><button class="bkbtn" data-bucket="'+s.id+'" aria-pressed="'+bk+'"><i class="ti ti-heart" aria-hidden="true"></i>'+(bk?'담았음':'담기')+'</button><button class="bkbtn rep" data-report="'+esc(s.id)+'" aria-expanded="'+(REP==s.id)+'"><i class="ti ti-flag" aria-hidden="true"></i>제보</button><button class="bkbtn arr" data-arrive="'+esc(s.id)+'"><i class="ti ti-map-pin-check" aria-hidden="true"></i>'+(Store.visits(s.id).includes(today())?'도착함':'도착')+'</button><button class="bkbtn" data-share="'+esc(s.id)+'" aria-label="이 차박지 보내기"><i class="ti ti-share" aria-hidden="true"></i>보내기</button>'+(admKey()?'<button class="bkbtn rep" data-edit="'+esc(s.id)+'" aria-expanded="'+(EDIT==s.id)+'"><i class="ti ti-pencil" aria-hidden="true"></i>고치기</button>':'')+heartsHtml(s.id)+'</div>';
+  h+=cfHtml(s);loadReviews(s.id);h+=rvHtml(s);
   if(REP==s.id)h+=repForm(s);
   if(EDIT==s.id)h+=editForm(s);
   h+='<div class="quad"><div><i class="ti ti-toilet-paper" aria-hidden="true"></i>화장실<b>'+((nt[0]&&nt[0][2]<0.2)?fd(nt[0][2]):vt.site.length?'안에 있음':nt[0]?fd(nt[0][2]):vt.town.length?'마을 '+vt.town.length+'곳':'-')+'</b></div><div><i class="ti ti-bath" aria-hidden="true"></i>씻을 곳<b>'+(nb[0]?fd(nb[0][2]):'-')+'</b></div><div><i class="ti ti-sunrise" aria-hidden="true"></i>일출<b>'+sun(y,m,d,sl.lat,sl.lng,1)+'</b></div><div><i class="ti ti-sunset" aria-hidden="true"></i>일몰<b>'+sun(y,m,d,sl.lat,sl.lng,0)+'</b></div></div>';
@@ -1303,9 +1337,13 @@ document.addEventListener('click',async e=>{
   const fc=e.target.closest('[data-fold]');if(fc){FOLD=fc.dataset.fold;bucket();return;}
   if(e.target.closest('[data-newfold]')){const v=($('#newfold')||{}).value;if(v&&v.trim()){const f=v.trim().slice(0,20);const o=Store.ui('folds')||[];if(!o.includes(f))Store.ui('folds',o.concat(f));bucket();toast('"'+f+'" 폴더를 만들었습니다. 각 차박지 아래에서 폴더를 고르십시오.');}return;}
   if(e.target.closest('[data-offline]')){prefetchOffline();return;}
-  const ed=e.target.closest('[data-edit]');if(ed){const s=P(ed.dataset.edit);EDIT=EDIT==ed.dataset.edit?'':ed.dataset.edit;REP='';ED={car:s.car||'',tent:s.tent||'',fire:s.fire||'',sig:s.sig||'',flat:s.flat||'',quiet:s.quiet||'',rnote:s.rnote||'',rchk:s.rchk||''};renderSheet();return;}
-  const edv=e.target.closest('[data-edv]');if(edv){const [k,v]=edv.dataset.edv.split('|');ED.rnote=($('#ed-note')||{}).value||ED.rnote;ED[k]=v;renderSheet();return;}
-  const edc=e.target.closest('[data-edchk]');if(edc){ED.rnote=($('#ed-note')||{}).value||ED.rnote;ED.rchk=ED.rchk==edc.dataset.edchk?'':edc.dataset.edchk;renderSheet();return;}
+  const ed=e.target.closest('[data-edit]');if(ed){const s=P(ed.dataset.edit);EDIT=EDIT==ed.dataset.edit?'':ed.dataset.edit;REP='';ED={car:s.car||'',tent:s.tent||'',fire:s.fire||'',sig:s.sig||'',flat:s.flat||'',quiet:s.quiet||'',rnote:s.rnote||'',rchk:s.rchk||'',rv:s.rv||'',fee:s.fee||'',fac:s.fac||''};renderSheet();return;}
+  const keepEd=()=>{ED.rnote=($('#ed-note')||{}).value||ED.rnote;if($('#ed-fee'))ED.fee=$('#ed-fee').value;};
+  const edv=e.target.closest('[data-edv]');if(edv){const [k,v]=edv.dataset.edv.split('|');keepEd();ED[k]=v;renderSheet();return;}
+  const edf=e.target.closest('[data-edfac]');if(edf){keepEd();const a=String(ED.fac||'').split(/[·,\/\s]+/).filter(Boolean),x=edf.dataset.edfac,i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1);ED.fac=Object.keys(FACI).filter(k=>a.includes(k)).join('·');renderSheet();return;}
+  const shb=e.target.closest('[data-share]');if(shb){shareSpot(shb.dataset.share);return;}
+  const rvb=e.target.closest('[data-rvsend]');if(rvb){sendReview(rvb.dataset.rvsend);return;}
+  const edc=e.target.closest('[data-edchk]');if(edc){keepEd();ED.rchk=ED.rchk==edc.dataset.edchk?'':edc.dataset.edchk;renderSheet();return;}
   const cfb=e.target.closest('[data-cf]');if(cfb){const [id,r]=cfb.dataset.cf.split('|');sendCf(id,r);return;}
   const pp=e.target.closest('[data-pospick]');if(pp){startPick(pp.dataset.pospick);return;}
   const pm=e.target.closest('[data-posme]');if(pm){const id=pm.dataset.posme;if(!navigator.geolocation){toast('이 브라우저는 위치 기능을 지원하지 않습니다.');return;}toast('위치를 확인하는 중입니다…',8000);
@@ -1344,8 +1382,10 @@ function render(){$('#status').textContent=view=='map'?locMsg:'';if(F.tonight)tw
   if(view=='map'){chips();drawMap();plist();}
   if(view=='bucket')bucket();if(view=='trip')trip();if(view=='set'){settings();stab(setTab);}}
 
+let DEEP=(location.hash.match(/^#p=([^&]+)/)||[])[1];if(DEEP){DEEP=decodeURIComponent(DEEP);history.replaceState(null,'',location.pathname+location.search);}
+function openDeep(){if(!DEEP)return;const p=P(DEEP);if(!p)return;DEEP='';if(view!='map')show('map');sido=p.sido;gu='전체';VIEWB=null;fitKey='';render();openSheet(p.id);}   // 보내 준 링크로 열면 그 차박지 상세
 if(location.hash=='#admin'){history.replaceState(null,'',location.pathname+location.search);openAdmin();if(!admKey())toast('관리자 비밀번호를 넣어 주십시오.');}
-listUI();render();finishLogin().then(()=>{if(AUTH)pullSync();});if(PLACES.length)loadLoc();loadList().then(loadLoc);loadPending();loadBaths();
+listUI();render();openDeep();finishLogin().then(()=>{if(AUTH)pullSync();});if(PLACES.length)loadLoc();loadList().then(()=>{openDeep();loadLoc();});loadPending();loadBaths();
 }
 </script>
 </body>
