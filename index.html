@@ -833,7 +833,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211104057';let verAt=0;
+const BUILD='20261211111712';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -999,9 +999,10 @@ function campNear(l){const k=campKey(l),j=CPC[k];if(!j)return campFetch(l).then(
 const TW={};let TWWAIT=false;
 function twBase(){return query?PLACES:VIEWB?PLACES.filter(p=>{const l=pLoc(p);return l&&VIEWB.contains([l.lat,l.lng]);}):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));}
 /* 🌙 오늘 밤 0곳일 때 이유 */
-function twWhy(){const c=twBase().filter(p=>sleepRule(p)=='○'&&pLoc(p));
+function twWhy(){const c0=twBase().filter(p=>sleepRule(p)=='○'),c=c0.filter(p=>pLoc(p));
+  if(c0.length&&!c.length)return '🌙 차박지 위치를 불러오는 중입니다…';
   if(!c.length)return '🌙 이 지역에는 '+(mode()=='tent'?'텐트를 쳐도 된다고':'차 안에서 자도 된다고')+' 확인된 곳이 없습니다. 지도를 옮기거나 다른 지역을 골라 보십시오.';
-  if(TWWAIT)return '🌙 오늘 밤 날씨를 확인하는 중입니다…';
+  if(TWWAIT||c.some(p=>!(p.id in TW))){if(!TWWAIT)setTimeout(()=>{if(F.tonight)render();},300);return '🌙 오늘 밤 날씨를 확인하는 중입니다…';}   // 위치가 늦게 온 곳은 곧 다시 확인
   const w=c.map(p=>TW[p.id]).filter(Boolean);if(!w.length)return '🌙 날씨를 불러오지 못했습니다. 잠시 뒤 다시 켜 보십시오.';
   const cold=w.filter(x=>x.mn<=-5),wind=w.filter(x=>x.wd>=8),rain=w.filter(x=>x.rn>=40),r=[];
   if(cold.length)r.push('🥶 추위 '+cold.length+'곳 (최저 '+Math.round(Math.min(...cold.map(x=>x.mn)))+'℃)');
