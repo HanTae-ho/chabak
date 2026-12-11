@@ -840,7 +840,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211132031';let verAt=0;
+const BUILD='20261211133339';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -1160,7 +1160,8 @@ function formHtml(){return '<div class="shead"><div class="grab" aria-hidden="tr
 let SGLOC=null;
 async function suggestAt(ll){SGLOC={lat:ll.lat,lng:ll.lng,sido:sidoAt(ll)||'',ad:''};openSheet('__form');
   try{const j=await vwCall('address',{service:'address',request:'getAddress',version:'2.0',crs:'EPSG:4326',point:ll.lng+','+ll.lat,type:'both'});
-    const r=j&&j.result&&j.result[0];if(r&&SGLOC&&SGLOC.lat==ll.lat){SGLOC.ad=r.text||'';const a=$('#sg-a');if(a&&!a.value)a.value=SGLOC.ad;}}catch(e){}}
+    const r=j&&j.result&&j.result[0];if(r&&SGLOC&&SGLOC.lat==ll.lat){SGLOC.ad=r.text||'';const a=$('#sg-a');if(a&&!a.value)a.value=SGLOC.ad;
+      const sd=Object.keys(SIDO_RE).find(k=>SIDO_RE[k].test(SGLOC.ad.split(' ')[0]));if(sd){SGLOC.sido=sd;const ss=$('#sg-s');if(ss){if(![...ss.options].some(o=>o.value==sd))ss.add(new Option(sd,sd),0);ss.value=sd;}}}/* 경계 근처는 주소로 시도를 다시 고름 */}catch(e){}}
 async function sendSuggest(){const v=id=>($(id).value||'').trim();const name=v('#sg-n');if(!name){toast('이름을 적어 주십시오.');$('#sg-n').focus();return;}
   if(!PROXY_URL){toast('아직 제안을 받을 수 없습니다.');return;}
   const b=$('#sg-send');b.disabled=true;b.textContent='보내는 중…';
