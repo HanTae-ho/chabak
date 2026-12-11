@@ -833,7 +833,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211111712';let verAt=0;
+const BUILD='20261211113305';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -996,7 +996,7 @@ function drawCamp(){CPP=[];if(!F.camp)return;const seen=new Set();
 function campNear(l){const k=campKey(l),j=CPC[k];if(!j)return campFetch(l).then(()=>{if(openId&&openId!='__form'){try{renderSheet()}catch(e){}}})&&null;if(j=='wait'||!j.list)return j=='wait'?null:[];
   return j.list.map(x=>[x,km(l.lat,l.lng,x.lat,x.lng)]).filter(x=>x[1]<=20).sort((a,b)=>a[1]-b[1]).slice(0,3);}
 /* 오늘 밤: 차박 가능(○) + 오늘 18시~내일 8시 비 40% 미만·바람 8m/s 미만·최저 -5℃ 초과 (Open-Meteo 묶음 조회) */
-const TW={};let TWWAIT=false;
+const TW={};let TWWAIT=false,TWN=0;   // TWN = 아직 끝나지 않은 날씨 요청 수
 function twBase(){return query?PLACES:VIEWB?PLACES.filter(p=>{const l=pLoc(p);return l&&VIEWB.contains([l.lat,l.lng]);}):PLACES.filter(p=>inSido(p)&&(gu=='전체'||p.gu==gu));}
 /* 🌙 오늘 밤 0곳일 때 이유 */
 function twWhy(){const c0=twBase().filter(p=>sleepRule(p)=='○'),c=c0.filter(p=>pLoc(p));
@@ -1010,14 +1010,14 @@ function twWhy(){const c0=twBase().filter(p=>sleepRule(p)=='○'),c=c0.filter(p=
   if(rain.length)r.push('🌧 비 '+rain.length+'곳 (최대 '+Math.max(...rain.map(x=>x.rn))+'%)');
   return '🌙 오늘 밤은 맞는 곳이 없습니다. 확인된 '+c.length+'곳 중 '+r.join(', ')+'.<br><small>기준: 오늘 18시~내일 8시 최저 -5℃ 초과, 바람 8m/s 미만, 비 40% 미만</small>';}
 function twLoad(){const base=twBase();
-  const need=base.filter(p=>sleepRule(p)=='○'&&pLoc(p)&&!(p.id in TW)).slice(0,150);if(!need.length){TWWAIT=false;return;}
-  TWWAIT=true;need.forEach(p=>TW[p.id]=null);const ls=need.map(pLoc),t=today(),nx=new Date(t+'T00:00:00');nx.setDate(nx.getDate()+1);
+  const need=base.filter(p=>sleepRule(p)=='○'&&pLoc(p)&&!(p.id in TW)).slice(0,150);if(!need.length){TWWAIT=TWN>0;return;}
+  TWN++;TWWAIT=true;need.forEach(p=>TW[p.id]=null);const ls=need.map(pLoc),t=today(),nx=new Date(t+'T00:00:00');nx.setDate(nx.getDate()+1);
   const t2=nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0')+'-'+String(nx.getDate()).padStart(2,'0');
   fetch('https://api.open-meteo.com/v1/forecast?latitude='+ls.map(l=>l.lat.toFixed(3)).join(',')+'&longitude='+ls.map(l=>l.lng.toFixed(3)).join(',')+'&hourly=temperature_2m,wind_speed_10m,precipitation_probability&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=2')
    .then(r=>r.json()).then(j=>{const arr=Array.isArray(j)?j:[j];arr.forEach((o,i)=>{const H=o.hourly;if(!H)return;const ix=H.time.map((x,k)=>[x,k]).filter(([x])=>x>=t+'T18:00'&&x<=t2+'T08:00').map(x=>x[1]);if(!ix.length)return;
      const mn=Math.min(...ix.map(k=>H.temperature_2m[k])),wd=Math.max(...ix.map(k=>H.wind_speed_10m[k])),rn=Math.max(...ix.map(k=>H.precipitation_probability[k]||0));
      TW[need[i].id]={ok:rn<40&&wd<8&&mn>-5,mn,wd,rn};});})
-   .catch(()=>{toast('날씨를 불러오지 못했습니다.',3000);}).then(()=>{TWWAIT=false;render();});}
+   .catch(()=>{toast('날씨를 불러오지 못했습니다.',3000);}).then(()=>{TWN--;TWWAIT=TWN>0;render();});}
 function toolClick(k){
   if(k=='route'){if(view!='map')show('map');   // 창이 열려 있으면 닫기 → 경로가 있으면 지우기 → 없으면 창 열기
     if(openId=='__route'){closeSheet();return;}
