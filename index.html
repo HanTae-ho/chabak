@@ -528,9 +528,12 @@ function shortName(p){if(p.n0||p.nj)return;const n=String(p.n).trim();
   if(/^\S+(?:로|길|리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?$/.test(n)){p.nj=1;return;}if(!/(^|\s)\S+(특별자치도|도|시|군|구|읍|면)\s/.test(n))return;
   const m=n.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||n.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/);
   if(m&&m[1].length<n.length){p.n0=n;p.n=m[1];p.nj=1;}}
+/* 지도 위 이름표(s)도 주소 통째면 끝부분만 */
+function addrTail(x){x=String(x||'').trim();if(!/(^|\s)\S+(특별자치도|특별자치시|광역시|특별시|도|시|군|구|읍|면)\s/.test(x))return '';const m=x.match(/(\S+(?:로|길)\s*\d+(?:-\d+)?)$/)||x.match(/(\S+(?:리|동|가)\s*(?:산\s*)?\d+(?:-\d+)?)$/);return m&&m[1].length<x.length?m[1]:'';}
+function shortAll(p){shortName(p);if(!p.s)p.s=p.n;const t=addrTail(p.s);if(t)p.s=t;else if(p.n0&&p.s==p.n0)p.s=p.n;}
 function applyPlaces(a){if(!Array.isArray(a)||!a.length)return false;
   PLACES.splice(0,PLACES.length,...a.filter(p=>p&&p.id&&p.n&&p.q));
-  PLACES.forEach(shortName);
+  PLACES.forEach(shortAll);
   const s=[...new Set(PLACES.map(p=>p.sido))];const keep=SIDO_ORDER.filter(x=>s.includes(x));SIDO_ORDER.splice(0,SIDO_ORDER.length,...keep,...s.filter(x=>!keep.includes(x)));
   if(sido!='전국'&&!SIDO_ORDER.includes(sido)){sido=SIDO_ORDER[0];gu='전체';}
   if(gu!='전체'&&!PLACES.some(p=>p.sido==sido&&p.gu==gu))gu='전체';
@@ -849,7 +852,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261211205949';let verAt=0;
+const BUILD='20261214081458';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -1288,13 +1291,15 @@ function admView(){const box=$('#adm');
   const rh=REPORTS.length?'<h3 style="margin:8px 0">'+ICO('flag')+' 제보 '+REPORTS.length+'건</h3>'+REPORTS.map(r=>'<div class="rcard"><b>'+esc(r.name)+'</b> <span class="rl m">'+esc(r.kind)+'</span><div class="meta">'+esc(r.at)+(r.memo?' · '+esc(r.memo):'')+'</div><div class="btns"><button class="btn" data-repopen="'+esc(r.id)+'">'+ICO('map-pin')+'차박지 보기</button><button class="btn ok" data-repdone="'+r.row+'" data-id="'+esc(r.id)+'">'+ICO('check')+'처리함</button></div></div>').join('')+'<h3 style="margin:16px 0 8px">승인 대기 '+PENDING.length+'곳</h3>':'';
   if(!PENDING.length){box.innerHTML=rh+'<div class="empty">승인할 후보가 없습니다.</div>';return;}
   box.innerHTML=rh+PENDING.map(p=>{const memo=String(p['제안 메모']||'');const link=(memo.match(/https?:\/\/\S+/)||[])[0];const t=p['종류']||'';
-    return '<div class="acard" data-aid="'+esc(p.id)+'"><label>이름<input class="inp" data-f="이름" value="'+esc(p['이름'])+'"></label>'+
+    const nm0=String(p['이름']||''),nmT=addrTail(nm0),ad0=String(p['주소']||'')||(nmT?nm0:'');
+    return '<div class="acard" data-aid="'+esc(p.id)+'"><label>이름<input class="inp" data-f="이름" value="'+esc(nmT||nm0)+'"></label>'+(nmT?'<p class="meta">이름이 주소여서 끝부분만 남겼습니다. 장소 이름을 알면 바꿔 주십시오.</p>':'')+
+    (ad0?'<div class="meta">'+ICO('map-pin')+' 주소 '+esc(ad0)+'</div>':'')+
     '<div class="two"><label>시도<input class="inp" data-f="시도" value="'+esc(p['시도'])+'"></label><label>구역<input class="inp" data-f="구역" value="'+esc(p['구역'])+'"></label></div>'+
     '<div class="two"><label>종류<select class="inp" data-f="종류">'+(TYPES.includes(t)?'':'<option value="'+esc(t)+'">'+esc(t||'고르기')+'</option>')+TYPES.map(x=>'<option'+(x==t?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>테마<input class="inp" data-f="테마" value="'+esc(p['테마'])+'" placeholder="일몰·바다"></label></div>'+
     '<label>설명<textarea data-f="설명">'+esc(p['설명'])+'</textarea></label>'+
     '<div class="two">'+['차 안 숙박','텐트','불'].map(h=>'<label>'+h+'<select class="inp" data-f="'+h+'">'+['','○','△','×'].map(o=>'<option value="'+o+'"'+((p[h]||'')==o?' selected':'')+'>'+(o?o+' '+RW[o]:'모름')+'</option>').join('')+'</select></label>').join('')+'</div>'+
     '<div class="two"><label>규칙 메모<input class="inp" data-f="규칙 메모" value="'+esc(p['규칙 메모']||'')+'" placeholder="텐트는 무료 구역만"></label><label>규칙 확인<input class="inp" data-f="규칙 확인" value="'+esc(p['규칙 확인']||'')+'" placeholder="내가 확인 2026-12"></label></div>'+
-    '<div class="src">'+esc(p['주소'])+' · '+esc(p['출처']||'')+' · '+esc(p['추가한 날']||'')+'</div>'+
+    '<div class="src">'+esc(p['출처']||'')+' · '+esc(p['추가한 날']||'')+'</div>'+
     '<div class="btns">'+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">영상 보기</a>':'')+'<a class="btn" href="'+esc(searchLink(p['주소']||p['이름']))+'">지도에서 보기</a></div>'+
     '<div class="btns"><button class="btn ok" data-decide="승인">승인</button><button class="btn no" data-decide="거절">거절</button></div></div>';}).join('');}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-decide]');if(!b)return;const card=b.closest('[data-aid]');const id=card.dataset.aid,status=b.dataset.decide;
