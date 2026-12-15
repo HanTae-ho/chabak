@@ -793,7 +793,7 @@ function doClean(id){const d=lastStay(id),s=P(id);if(!d||!s)return;const before=
 function visited(){return PLACES.filter(p=>Store.visits(p.id).length);}
 function medals(){const v=visited(),nights=v.reduce((a,p)=>a+Store.visits(p.id).length,0),sds=new Set(v.map(p=>p.sido));
   const sea=v.filter(p=>/beach|anchor/.test(typeIcon(p))).length,win=v.some(p=>Store.visits(p.id).some(d=>/-(12|01|02)-/.test(d))),sun=v.some(p=>(p.th||[]).some(t=>/일출|해돋이/.test(t)));
-  return [['첫 차박','tent',v.length>=1],['10곳','map-pins',v.length>=10],['30곳','trophy',v.length>=30],['3개 시도','map',sds.size>=3],['제주 5곳','island',v.filter(p=>p.sido=='제주').length>=5],
+  return [['첫 차박','tent',v.length>=1],['10곳','map-pins',v.length>=10],['30곳','trophy',v.length>=30],['3개 시도','map',sds.size>=3],['제주 5곳','volcano',v.filter(p=>p.sido=='제주').length>=5],
    ['바다 5곳','beach',sea>=5],['겨울 차박','snowflake',win],['해돋이','sunrise',sun],['10박','moon-stars',nights>=10],['깨끗한 마무리','leaf',Store.cleanCount()>=1],['정리 10번','sparkles',Store.cleanCount()>=10]].map(([n,ic,on])=>({n,ic,on}));}
 function myMap(){const v=visited();const box=$('#mymap');if(!box)return;
   const nights=v.reduce((a,p)=>a+Store.visits(p.id).length,0),sds=new Set(v.map(p=>p.sido)),sgg=new Set(v.map(p=>p.sido+'|'+p.gu));
@@ -880,7 +880,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261215124305';let verAt=0;
+const BUILD='20261215181306';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
