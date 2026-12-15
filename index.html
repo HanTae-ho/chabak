@@ -115,6 +115,7 @@ details.fold summary{font-size:15px}
 .chip.sp{border-color:#f08a24}.chip.sp[aria-pressed=true]{background:#f08a24;color:#fff}.spnote{margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(240,138,36,.12);font-size:14px;line-height:1.5}.spnote .ti{margin-right:6px;color:#f08a24}
 .bkbtn.cln[aria-pressed=true]{opacity:.75}
 .mine.sub{margin-top:6px}.bkbtn.more{min-width:40px;padding-left:10px;padding-right:10px;justify-content:center}.rvbox.vis .o{color:#3fb37f}.rvbox.vis .x{color:#e0565b}.cfb{margin:8px 0 4px}
+.thpick{margin:8px 0}.thpick .btns{gap:6px}.thpick .chip{min-height:34px;font-size:13px}
 .lnk{border:0;background:none;padding:0;color:var(--sub);font-size:12px;text-decoration:underline;cursor:pointer}.rvact{margin-top:2px}
 .why{margin-top:6px;font-size:13px}.why summary{cursor:pointer;color:var(--sea);list-style:none}.why summary .ti{margin-right:4px}.why ul{margin:6px 0 4px;padding-left:18px}.why li{margin:2px 0}
 .mystat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.mystat b{display:block;font-size:22px;font-weight:800;color:var(--ac)}.mystat span{font-size:12px;color:var(--sub)}
@@ -877,7 +878,7 @@ let FOLD='';
 /* ===== 오프라인 (홈 화면 앱: 한 번 본 화면·자료를 휴대폰에 저장) ===== */
 if('serviceWorker' in navigator&&location.protocol=='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 /* 새 판 알림: 앱을 다시 볼 때(30분에 한 번까지) version.txt를 확인해 판이 바뀌었으면 안내 */
-const BUILD='20261215112310';let verAt=0;
+const BUILD='20261215121642';let verAt=0;
 function checkVer(){if(BUILD.startsWith('@@')||Date.now()-verAt<1800000)return;verAt=Date.now();
   fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(v&&v!==BUILD)$('#newver').classList.remove('hide');}).catch(()=>{});}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVer();});setTimeout(checkVer,8000);
@@ -895,19 +896,30 @@ async function sendReport(s){if(!REPK){toast('무엇을 알릴지 하나 골라 
   catch(e){toast('보내지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
 /* 고치기 (관리자): 지도에 올라간 차박지의 차·텐트·불 규칙을 앱에서 바로 시트에 기록 */
 let EDIT='',ED={};
+/* 테마: 기본 11개 + 지금 쓰이는 테마(많이 쓰인 순) + 새로 만든 테마. 한 곳에 최대 3개, 새 테마는 6글자 */
+const THEME_BASE=['일출','일몰','바다','물멍','불멍','별보기','숲','계곡','낚시','해루질','반려견'],THEME_NEW=[];
+const thClean=x=>String(x||'').replace(/[#\s·,\/]+/g,'').slice(0,6);
+const thSplit=x=>(Array.isArray(x)?x:String(x||'').split(/[·,\/]\s*/)).map(thClean).filter(Boolean);
+function themeAll(cur){const cnt={};PLACES.forEach(p=>(p.th||[]).forEach(t=>{t=thClean(t);if(t)cnt[t]=(cnt[t]||0)+1;}));
+  const used=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);return [...new Set([...THEME_BASE,...used,...THEME_NEW,...cur])];}
+function themeChips(cur,key){cur=thSplit(cur);return '<div class="thpick" data-thkey="'+esc(key)+'"><div class="meta">테마 <small>(최대 3개 · 지금 '+cur.length+'개)</small></div><div class="btns">'+
+  themeAll(cur).map(t=>'<button type="button" class="chip" data-thtog="'+esc(t)+'" aria-pressed="'+cur.includes(t)+'">#'+esc(t)+'</button>').join('')+
+  '</div><div class="rvw"><input class="inp thnew" maxlength="6" placeholder="＋ 새 테마 (6글자)"><button type="button" class="btn" data-thadd>만들기</button></div></div>';}
+function themeToggle(cur,t){const a=thSplit(cur),i=a.indexOf(t);if(i>=0)a.splice(i,1);else{if(a.length>=3){toast('테마는 한 곳에 3개까지입니다. 하나를 먼저 끄십시오.');return a;}a.push(t);}return a;}
 function editForm(s){const row=(k)=>'<div class="erow">'+ICO(RI[k][0],RI[k][1])+'<span>'+RI[k][1]+'</span>'+['○','△','×',''].map(v=>'<button class="chip" data-edv="'+k+'|'+v+'" aria-pressed="'+((ED[k]||'')==v)+'">'+(v||'?')+'</button>').join('')+'</div>';
   const t=today().slice(0,7);
   const pos='<div class="erow" style="flex-wrap:wrap">'+ICO('map-pin','위치')+'<span>위치</span><small class="meta" style="flex-basis:100%;margin:-2px 0 4px">'+(s.lat?'직접 정한 위치 '+s.lat.toFixed(5)+', '+s.lng.toFixed(5):'카카오 검색 위치 (열 때마다 조회)')+'</small><button class="chip" data-pospick="'+esc(s.id)+'">'+ICO('crosshair')+'지도에서 고르기</button><button class="chip" data-posme="'+esc(s.id)+'">'+ICO('current-location')+'지금 내 위치</button>'+(s.lat?'<button class="chip" data-posclr="'+esc(s.id)+'">지우기</button>':'')+'</div>';
   const fac=String(ED.fac||'').split(/[·,\/\s]+/).filter(Boolean);
   return '<div class="repf">'+pos+row('car')+row('tent')+row('fire')+row('sig')+row('flat')+row('quiet')+row('rv')+
+  themeChips(ED.th||[],'ed')+
   '<input class="inp" id="ed-fee" maxlength="30" placeholder="이용료 (예: 무료 / 유료 1만원)" value="'+esc(ED.fee||'')+'">'+
   '<div class="btns">'+Object.keys(FACI).map(x=>'<button class="chip" data-edfac="'+x+'" aria-pressed="'+fac.includes(x)+'">'+FACI[x][0]+' '+x+'</button>').join('')+'</div>'+
   '<input class="inp" id="ed-note" maxlength="200" placeholder="규칙 메모 (예: 텐트는 무료 구역만)" value="'+esc(ED.rnote||'')+'">'+
   '<div class="btns">'+[['내가 확인 '+t,'me'],['후기 기준 '+t,'rv'],['확인 필요','nd']].map(([v,c])=>'<button class="chip" data-edchk="'+esc(v)+'" aria-pressed="'+(ED.rchk==v)+'">'+esc(v)+'</button>').join('')+'</div>'+
   '<div class="btns"><button class="btn p" data-edsave="'+esc(s.id)+'">'+ICO('device-floppy')+'저장</button><button class="btn" data-edcancel>닫기</button></div></div>';}
-async function saveEdit(s){ED.rnote=($('#ed-note')||{}).value||'';ED.fee=(($('#ed-fee')||{}).value||'').trim();const edits={'차 안 숙박':ED.car||'','텐트':ED.tent||'','불':ED.fire||'','통신':ED.sig||'','평탄':ED.flat||'','조용함':ED.quiet||'','규칙 메모':ED.rnote.trim(),'규칙 확인':ED.rchk||'','캠핑카':ED.rv||'','이용료':ED.fee,'편의시설':ED.fac||''};
+async function saveEdit(s){ED.rnote=($('#ed-note')||{}).value||'';ED.fee=(($('#ed-fee')||{}).value||'').trim();const edits={'차 안 숙박':ED.car||'','텐트':ED.tent||'','불':ED.fire||'','통신':ED.sig||'','평탄':ED.flat||'','조용함':ED.quiet||'','규칙 메모':ED.rnote.trim(),'규칙 확인':ED.rchk||'','캠핑카':ED.rv||'','이용료':ED.fee,'편의시설':ED.fac||'','테마':(ED.th||[]).join('·')};
   try{const j=await admCall({op:'edit',id:s.id,edits});if(!j.ok)throw new Error(j.error||'');
-    Object.assign(s,{car:ED.car||'',tent:ED.tent||'',fire:ED.fire||'',sig:ED.sig||'',flat:ED.flat||'',quiet:ED.quiet||'',rnote:ED.rnote.trim(),rchk:ED.rchk||'',rv:ED.rv||'',fee:ED.fee,fac:ED.fac||''});try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}
+    Object.assign(s,{car:ED.car||'',tent:ED.tent||'',fire:ED.fire||'',sig:ED.sig||'',flat:ED.flat||'',quiet:ED.quiet||'',rnote:ED.rnote.trim(),rchk:ED.rchk||'',rv:ED.rv||'',fee:ED.fee,fac:ED.fac||'',th:(ED.th||[]).slice()});try{localStorage.setItem(LIST_KEY,JSON.stringify(PLACES))}catch(e){}
     EDIT='';render();renderSheet();toast('저장했습니다. 시트에도 기록했습니다.');}
   catch(e){toast('저장하지 못했습니다. '+esc(e.message||'인터넷 연결을 확인하십시오.'),5000);}}
 /* 함께 확인: 도착 기록이 있는 로그인 사용자가 "됐어요/안 됐어요"를 남김 → 최근 90일 사람 수 */
@@ -1364,7 +1376,7 @@ function admView(){const box=$('#adm');
     return '<div class="acard" data-aid="'+esc(p.id)+'"><label>이름<input class="inp" data-f="이름" value="'+esc(nmT||nm0)+'"></label>'+(nmT?'<p class="meta">이름이 주소여서 끝부분만 남겼습니다. 장소 이름을 알면 바꿔 주십시오.</p>':'')+
     (ad0?'<div class="meta">'+ICO('map-pin')+' 주소 '+esc(ad0)+'</div>':'')+
     '<div class="two"><label>시도<input class="inp" data-f="시도" value="'+esc(p['시도'])+'"></label><label>구역<input class="inp" data-f="구역" value="'+esc(p['구역'])+'"></label></div>'+
-    '<div class="two"><label>종류<select class="inp" data-f="종류">'+(TYPES.includes(t)?'':'<option value="'+esc(t)+'">'+esc(t||'고르기')+'</option>')+TYPES.map(x=>'<option'+(x==t?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>테마<input class="inp" data-f="테마" value="'+esc(p['테마'])+'" placeholder="일몰·바다"></label></div>'+
+    '<div class="two"><label>종류<select class="inp" data-f="종류">'+(TYPES.includes(t)?'':'<option value="'+esc(t)+'">'+esc(t||'고르기')+'</option>')+TYPES.map(x=>'<option'+(x==t?' selected':'')+'>'+x+'</option>').join('')+'</select></label><input type="hidden" data-f="테마" value="'+esc(thSplit(p['테마']).join('·'))+'"></div>'+themeChips(p['테마'],'card')+
     '<label>설명<textarea data-f="설명">'+esc(p['설명'])+'</textarea></label>'+
     '<div class="two">'+['차 안 숙박','텐트','불'].map(h=>'<label>'+h+'<select class="inp" data-f="'+h+'">'+['','○','△','×'].map(o=>'<option value="'+o+'"'+((p[h]||'')==o?' selected':'')+'>'+(o?o+' '+RW[o]:'모름')+'</option>').join('')+'</select></label>').join('')+'</div>'+
     '<div class="two"><label>규칙 메모<input class="inp" data-f="규칙 메모" value="'+esc(p['규칙 메모']||'')+'" placeholder="텐트는 무료 구역만"></label><label>규칙 확인<input class="inp" data-f="규칙 확인" value="'+esc(p['규칙 확인']||'')+'" placeholder="내가 확인 2026-12"></label></div>'+
@@ -1424,9 +1436,14 @@ document.addEventListener('click',async e=>{
   const fc=e.target.closest('[data-fold]');if(fc){FOLD=fc.dataset.fold;bucket();return;}
   if(e.target.closest('[data-newfold]')){const v=($('#newfold')||{}).value;if(v&&v.trim()){const f=v.trim().slice(0,20);const o=Store.ui('folds')||[];if(!o.includes(f))Store.ui('folds',o.concat(f));bucket();toast('"'+f+'" 폴더를 만들었습니다. 각 차박지 아래에서 폴더를 고르십시오.');}return;}
   if(e.target.closest('[data-offline]')){prefetchOffline();return;}
-  const ed=e.target.closest('[data-edit]');if(ed){const s=P(ed.dataset.edit);EDIT=EDIT==ed.dataset.edit?'':ed.dataset.edit;REP='';ED={car:s.car||'',tent:s.tent||'',fire:s.fire||'',sig:s.sig||'',flat:s.flat||'',quiet:s.quiet||'',rnote:s.rnote||'',rchk:s.rchk||'',rv:s.rv||'',fee:s.fee||'',fac:s.fac||''};renderSheet();return;}
+  const ed=e.target.closest('[data-edit]');if(ed){const s=P(ed.dataset.edit);EDIT=EDIT==ed.dataset.edit?'':ed.dataset.edit;REP='';ED={car:s.car||'',tent:s.tent||'',fire:s.fire||'',sig:s.sig||'',flat:s.flat||'',quiet:s.quiet||'',rnote:s.rnote||'',rchk:s.rchk||'',rv:s.rv||'',fee:s.fee||'',fac:s.fac||'',th:thSplit(s.th||[])};renderSheet();return;}
   const keepEd=()=>{ED.rnote=($('#ed-note')||{}).value||ED.rnote;if($('#ed-fee'))ED.fee=$('#ed-fee').value;};
   const edv=e.target.closest('[data-edv]');if(edv){const [k,v]=edv.dataset.edv.split('|');keepEd();ED[k]=v;renderSheet();return;}
+  {const tt=e.target.closest('[data-thtog],[data-thadd]');if(tt){const box=tt.closest('.thpick');if(!box)return;const key=box.dataset.thkey;
+    let t=tt.dataset.thtog;if(tt.hasAttribute('data-thadd')){const inp=box.querySelector('.thnew');t=thClean(inp&&inp.value);if(!t){toast('새 테마 이름을 적어 주십시오.');return;}if(!THEME_NEW.includes(t)&&!themeAll([]).includes(t))THEME_NEW.push(t);}
+    if(key=='ed'){keepEd();const cur=thSplit(ED.th||[]);ED.th=tt.hasAttribute('data-thadd')&&cur.includes(t)?cur:themeToggle(cur,t);renderSheet();return;}
+    const card=box.closest('[data-aid]'),hid=card&&card.querySelector('[data-f="테마"]');if(!hid)return;const cur=thSplit(hid.value);const nv=tt.hasAttribute('data-thadd')&&cur.includes(t)?cur:themeToggle(cur,t);hid.value=nv.join('·');
+    box.outerHTML=themeChips(nv,'card');return;}}
   const edf=e.target.closest('[data-edfac]');if(edf){keepEd();const a=String(ED.fac||'').split(/[·,\/\s]+/).filter(Boolean),x=edf.dataset.edfac,i=a.indexOf(x);if(i<0)a.push(x);else a.splice(i,1);ED.fac=Object.keys(FACI).filter(k=>a.includes(k)).join('·');renderSheet();return;}
   const shb=e.target.closest('[data-share]');if(shb){shareSpot(shb.dataset.share);return;}
   const rvb=e.target.closest('[data-rvsend]');if(rvb){sendReview(rvb.dataset.rvsend);return;}
